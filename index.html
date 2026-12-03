@@ -1,1974 +1,1145 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>ІНС І-11-76 (Іл-76, SASL 3) — Cold &amp; Dark 1:1 Прототип v10</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #0b0d11;
-      color: #e2e8f0;
-      font-family: 'Ubuntu Mono', Consolas, ui-monospace, monospace;
-      touch-action: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px;
-      gap: 12px;
-    }
-
-    /* Контейнер 2D-панелі SASL 3 (вільний горизонтальний свайп та pinch-to-zoom) */
-    .panel-scroll {
-      width: 100%;
-      overflow-x: auto;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: auto;
-      display: flex;
-      justify-content: flex-start;
-      padding-bottom: 4px;
-    }
-    @media (min-width: 1180px) {
-      .panel-scroll { justify-content: center; }
-    }
-    .panel-frame {
-      display: inline-block;
-      background: #0e1015;
-      border: 1px solid #2c3340;
-      border-radius: 12px;
-      padding: 6px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
-      touch-action: auto;
-    }
-    #sasl-canvas {
-      display: block;
-      border-radius: 8px;
-      touch-action: auto;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    /* Чек-лист Cold & Dark */
-    .checklist-bar {
-      width: 100%;
-      max-width: 1240px;
-      background: #12151c;
-      border: 1px solid #28303e;
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 8px;
-      font-size: 11px;
-    }
-    .chk-title { color: #ffd133; font-weight: 700; margin-right: 4px; }
-    .chk-step {
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: #1b2029;
-      border: 1px solid #2f3848;
-      color: #94a3b8;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-    .chk-step.done {
-      background: #103b22;
-      border-color: #22c55e;
-      color: #86efac;
-      font-weight: 700;
-    }
-    .chk-arrow { color: #475569; }
-
-    /* Сітка тестового стенду */
-    .bench, .bench-bottom {
-      width: 100%;
-      max-width: 1240px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 1024px) {
-      .bench { grid-template-columns: 5fr 7fr; }
-      .bench-bottom { grid-template-columns: 5fr 7fr; }
-    }
-
-    .card {
-      background: #12151c;
-      border: 1px solid #28303e;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .card-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #232a36;
-      padding-bottom: 6px;
-      gap: 8px;
-    }
-    .card-title { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #ffd133; }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      white-space: nowrap;
-    }
-    .badge-ok { background: #064e3b; color: #6ee7b7; border-color: #10b981; }
-
-    /* Міні-мапа */
-    .map-box {
-      width: 100%;
-      height: 265px;
-      background: #090c10;
-      border: 1px solid #232b38;
-      border-radius: 8px;
-      overflow: hidden;
-      touch-action: auto;
-    }
-    #map-canvas { width: 100%; height: 100%; display: block; touch-action: auto; }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-    .legend-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .swatch { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 1px; }
-
-    /* 3D-екрани кабіни */
-    .screens-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-around;
-      gap: 10px;
-      background: #0b0d12;
-      border: 1px solid #222936;
-      border-radius: 8px;
-      padding: 8px;
-    }
-    .screen-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .screen-lbl { font-size: 10px; color: #64748b; }
-    .screen-cv { background: #000; border: 1px solid #2d3544; border-radius: 6px; display: block; touch-action: auto; }
-
-    /* Кнопки */
-    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .btn-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    @media (min-width: 560px) { .btn-grid-4 { grid-template-columns: repeat(4, 1fr); } }
-
-    .btn {
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1px solid #333c4b;
-      background: #1d222c;
-      color: #cbd5e1;
-      cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
-      text-align: center;
-      touch-action: auto;
-    }
-    .btn:hover { border-color: #38bdf8; }
-    .btn-green { background: #14532d; border-color: #22c55e; color: #fff; }
-    .btn-blue  { background: #0c4a6e; border-color: #38bdf8; color: #fff; }
-    .btn-amber { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
-    .btn-red   { background: #4c1118; border-color: #ef4444; color: #fecaca; }
-    .btn-sm    { padding: 4px 8px; font-size: 11px; font-weight: 700; }
-
-    /* Блок повзунків (TAS, Ручний КРЕН, Вітер U/δ лише для УВІ) */
-    .sliders-panel {
-      background: #0d1016;
-      border: 1px solid #232b38;
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      font-size: 11px;
-    }
-    .sl-item { display: flex; flex-direction: column; gap: 4px; }
-    .sl-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      color: #cbd5e1;
-    }
-    .sl-val { font-weight: 700; color: #38bdf8; }
-    .sl-note { font-size: 10px; color: #94a3b8; }
-    .sl-note-warn { color: #fbbf24; }
-    .sl-divider { border-top: 1px solid #1f2634; padding-top: 8px; margin-top: 2px; }
-    input[type="range"] {
-      width: 100%;
-      accent-color: #38bdf8;
-      cursor: pointer;
-      height: 6px;
-      touch-action: auto;
-    }
-    .wind-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #172030;
-      border: 1px solid #2e405e;
-      color: #6ee7b7;
-      font-weight: 700;
-    }
-    #wind-arrow-icon {
-      display: inline-block;
-      font-size: 13px;
-      line-height: 1;
-      transition: transform 0.1s linear;
-    }
-
-    /* DataRefTool та SASLLog */
-    .drt-box {
-      height: 185px;
-      overflow-y: auto;
-      background: #090c10;
-      border: 1px solid #222936;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 11px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 4px 12px;
-    }
-    @media (min-width: 520px) { .drt-box { grid-template-columns: 1fr 1fr; } }
-    .drt-row {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid #181e29;
-      padding-bottom: 2px;
-      gap: 8px;
-    }
-    .drt-k { color: #94a3b8; }
-    .drt-v { color: #6ee7b7; font-weight: 700; }
-
-    .log-box {
-      height: 185px;
-      overflow-y: auto;
-      background: #090c10;
-      border: 1px solid #222936;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .log-ts   { color: #64748b; }
-    .log-info { color: #6ee7b7; }
-    .log-warn { color: #fcd34d; }
-    .log-err  { color: #fb7185; }
-    .hidden   { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Іл-76МД — 2D-панель САРД v1.6 (Прев'ю + Симулятор)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 10px;
+    background: #12161a;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .top-bar {
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #1b2228;
+    border: 1px solid #2e3a44;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .title { font-weight: 700; font-size: 14px; color: #f0f6fc; }
+  .hint { font-size: 12px; color: #9fb1c1; }
+  .canvas-wrap {
+    width: 100%;
+    max-width: 980px;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #2e3a44;
+    background: #0d1114;
+    touch-action: auto;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    touch-action: auto;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .controls {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: #1b2228;
+    border: 1px solid #2e3a44;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #8ab4f8;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  input[type="range"] { width: 100%; accent-color: #4f9cf9; }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    background: #27323c;
+    color: #e6edf3;
+    border: 1px solid #3c4d5c;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  button:hover { background: #334250; }
+  button.active { background: #1f6feb; border-color: #58a6ff; color: #fff; }
+  button.warn { background: #7a2626; border-color: #c94a4a; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #b7d3ea; }
+</style>
 </head>
 <body>
-
-  <!-- 1. ГОЛОВНА 2D-ПАНЕЛЬ SASL 3 (ins_menu-v7.lua — 1140 x 620, 1:1 Canvas) -->
-  <div class="panel-scroll">
-    <div class="panel-frame">
-      <canvas id="sasl-canvas" width="1140" height="620"></canvas>
-    </div>
-    <input id="fms-file-input" type="file" accept=".fms,.txt" class="hidden" />
+  <div class="top-bar">
+    <div class="title">Іл-76МД — 2D-панель САРД v1.6 (1:1 прев'ю il76_sard_panel.lua)</div>
+    <div class="hint">Ковпачок: ЛКМ відкрити/тумблер, ПКМ закрити (коли ВИМК) • Задатчик: спочатку «ОТТЯНУТЬ»</div>
   </div>
 
-  <!-- 2. ЖИВИЙ ЧЕК-ЛИСТ ЗАПУСКУ З COLD & DARK -->
-  <div class="checklist-bar">
-    <span class="chk-title">ЧЕК-ЛИСТ COLD &amp; DARK:</span>
-    <span id="chk-1" class="chk-step">1. АЗС Живлення (ВГ-3Б)</span>
-    <span class="chk-arrow">→</span>
-    <span id="chk-2" class="chk-step">2. ОБОГР (+20°C)</span>
-    <span class="chk-arrow">→</span>
-    <span id="chk-3" class="chk-step">3. ВЫСТ (ГОТОВ)</span>
-    <span class="chk-arrow">→</span>
-    <span id="chk-4" class="chk-step">4. НАВИГ</span>
-    <span class="chk-arrow">→</span>
-    <span id="chk-5" class="chk-step">5. Зліт</span>
-    <span class="chk-arrow">→</span>
-    <span id="chk-6" class="chk-step">6. УПР:ІНС + АП + 343=2 + ГОРИЗ</span>
+  <div class="canvas-wrap">
+    <canvas id="sardCanvas" width="960" height="754"></canvas>
   </div>
 
-  <!-- 3. ОСНОВНИЙ СТЕНД: МАПА + 3D-ЕКРАНИ (ЗЛІВА) | ЖИВЛЕННЯ, ПОЛІТ, САУ (СПРАВА) -->
-  <div class="bench">
-    <!-- Ліва колонка: Міні-мапа (усі ЛЗП суцільні) та 3D-екрани кабіни -->
+  <div class="controls">
     <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">МІНІ-МАПА МАРШРУТУ ТА 3D-ЕКРАНИ КАБІНИ</span>
-        <span id="map-leg-lbl" class="badge">ОТ-ДО ---</span>
+      <h3>Політні умови (X-Plane / СКВ)</h3>
+      <div class="row">
+        <span>Висота польоту (H):</span>
+        <strong id="altVal" class="mono">0 м</strong>
       </div>
-      <div class="map-box">
-        <canvas id="map-canvas"></canvas>
+      <input id="altSlider" type="range" min="0" max="12500" step="100" value="0">
+      <div class="btn-group">
+        <button id="btnFlowL" class="active">СКВ Лів: 4.7</button>
+        <button id="btnFlowR" class="active">СКВ Прав: 4.7</button>
       </div>
-      <div class="legend">
-        <div class="legend-items">
-          <span><span class="swatch" style="background:#64748b;"></span>Маршрут</span>
-          <span><span class="swatch" style="background:#4ade80;"></span>ЛЗП</span>
-          <span><span class="swatch" style="background:#38bdf8;"></span>Direct-To</span>
-          <span><span class="swatch" style="background:#f59e0b;"></span>Трек</span>
-        </div>
-        <span id="lbl-kinematics" style="color:#cbd5e1;">W=0 | Ψ=180° | Z=0.0</span>
-      </div>
-
-      <div class="screens-row">
-        <div class="screen-col">
-          <span class="screen-lbl">ins_screen.lua (256×128)</span>
-          <canvas id="screen-main" width="256" height="128" class="screen-cv" style="width:210px;height:105px;"></canvas>
-        </div>
-        <div class="screen-col">
-          <span class="screen-lbl">ins_screen_small.lua (150×50)</span>
-          <canvas id="screen-small" width="150" height="50" class="screen-cv" style="width:150px;height:50px;"></canvas>
-          <div style="font-size:11px;color:#94a3b8;margin-top:4px;">
-            Крен: <span id="lbl-bank" style="color:#38bdf8;font-weight:700;">0.0°</span> |
-            T°: <span id="lbl-temp" style="color:#fbbf24;font-weight:700;">+5.0°C</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Права колонка: Живлення, Політ, САУ та Дисплей-вітер УВІ -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">ЖИВЛЕННЯ, ПОЛІТ ТА КЕРУВАННЯ САУ</span>
-        <span id="sau-mode-badge" class="badge">САУ: ВИМК</span>
-      </div>
-
-      <!-- Живлення та Зліт -->
-      <div class="btn-grid-2">
-        <button id="btn-power" class="btn btn-red">⚡ АЗС Живлення (ВГ-3Б): ВИМК</button>
-        <button id="btn-takeoff" class="btn btn-blue">🛫 Зліт (750 км/год)</button>
-      </div>
-
-      <!-- Швидкі стани + САУ -->
-      <div class="btn-grid-4">
-        <button id="btn-scen-ready" class="btn btn-green">⚡ Готовий політ</button>
-        <button id="btn-cold-dark" class="btn btn-amber">↺ Cold &amp; Dark</button>
-        <button id="btn-ap" class="btn">АП: ВИМК</button>
-        <button id="btn-343" class="btn">343: 1 (КУРС)</button>
-      </div>
-
-      <div class="btn-grid-4">
-        <button id="btn-horiz" class="btn">ГОРИЗОНТ: ВИМК</button>
-        <button id="btn-upr-bench" class="btn">УПР: УВК</button>
-        <button id="btn-hdg-left" class="btn">◀ Курс -15°</button>
-        <button id="btn-hdg-right" class="btn">Курс +15° ▶</button>
-      </div>
-
-      <!-- Повзунки польоту та дисплейний вітер для УВІ U/δ -->
-      <div class="sliders-panel">
-        <!-- Повітряна/Шляхова швидкість -->
-        <div class="sl-item">
-          <div class="sl-top">
-            <span>Швидкість польоту (TAS = W):</span>
-            <span id="val-tas" class="sl-val">0 км/год</span>
-          </div>
-          <input id="sl-tas" type="range" min="0" max="900" step="10" value="0" />
-        </div>
-
-        <!-- Ручка КРЕН (для ручного керування, коли САУ не веде по ЛЗП) -->
-        <div class="sl-item">
-          <div class="sl-top">
-            <span>Ручний КРЕН (коли АП не веде по ЛЗП):</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span id="val-manual-bank" class="sl-val" style="color:#fbbf24;">0°</span>
-              <button id="btn-bank-zero" class="btn btn-sm">0°</button>
-            </div>
-          </div>
-          <input id="sl-manual-bank" type="range" min="-30" max="30" step="1" value="0" style="accent-color:#fbbf24;" />
-        </div>
-
-        <!-- Вітер U / δ — виключно для індикації УВІ (без впливу на траєкторію й АП!) -->
-        <div class="sl-item sl-divider">
-          <div class="sl-top">
-            <span>Швидкість вітру U <span style="color:#64748b;">(лише індикація УВІ U/δ)</span>:</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span id="val-wind-spd" class="sl-val" style="color:#6ee7b7;">0 км/год</span>
-              <button id="btn-wind-calm" class="btn btn-sm">Штиль 0</button>
-            </div>
-          </div>
-          <input id="sl-wind-spd" type="range" min="0" max="180" step="5" value="0" style="accent-color:#34d399;" />
-          <div id="wind-rle-note" class="sl-note sl-note-warn">
-            Вплив вітру на траєкторію та АП відключено (УС=0°). При U &lt; 40 км/год напрямок δ приховано на УВІ за РЛЭ.
-          </div>
-        </div>
-
-        <div class="sl-item">
-          <div class="sl-top">
-            <span>Напрямок вітру δ (звідки дме, лише для УВІ):</span>
-            <span class="wind-pill">
-              <span id="wind-arrow-icon">↓</span>
-              <span id="val-wind-dir">270° (Зх → Сх)</span>
-            </span>
-          </div>
-          <input id="sl-wind-dir" type="range" min="0" max="360" step="5" value="270" style="accent-color:#fbbf24;" />
-        </div>
-      </div>
-
-      <!-- Сценарії тесту + Завантаження .fms + Прискорення польоту -->
-      <div class="btn-grid-4">
-        <button id="btn-scen-near" class="btn btn-blue">⏩ За 2.1 хв до ППМ</button>
-        <button id="btn-scen-offset" class="btn btn-amber">↔ Зсув +25 км</button>
-        <button id="btn-load-disk" class="btn">📂 Свій .fms</button>
-        <div class="btn-grid-3">
-          <button data-warp="1"  class="btn btn-sm btn-green warp-btn">1x</button>
-          <button data-warp="5"  class="btn btn-sm warp-btn">5x</button>
-          <button data-warp="20" class="btn btn-sm warp-btn">20x</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. DATAREFTOOL ТА SASLLOG.TXT -->
-  <div class="bench-bottom">
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">DataRefTool (LIVE)</span>
-        <span class="badge badge-ok">60 Hz</span>
-      </div>
-      <div id="drt-list" class="drt-box"></div>
     </div>
 
     <div class="card">
-      <div class="card-hdr">
-        <span class="card-title" style="color:#cbd5e1;">SASLLog.txt — [INS_SWITCH] / [INS_PPM_EDIT] / [PU-36]</span>
-        <button id="btn-clear-log" class="btn btn-sm">Очистити</button>
+      <h3>Швидкі пресети та тест</h3>
+      <div class="btn-group">
+        <button id="preGround">Земля 0м</button>
+        <button id="pre5200">5200 м</button>
+        <button id="pre12000">12000 м</button>
+        <button id="btnLampTest" class="warn">Тест ламп (утрим.)</button>
       </div>
-      <div id="sasl-log" class="log-box"></div>
+      <div class="btn-group">
+        <button id="spd1" class="active">x1</button>
+        <button id="spd5">x5</button>
+        <button id="spd20">x20</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Стан системи (sard.lua)</h3>
+      <div class="mono" id="statLine1">Pзовн: 760.0 мм рт.ст.</div>
+      <div class="mono" id="statLine2">Екіп: H=0 м | ΔP=0.00 | Vy=0.0</div>
+      <div class="mono" id="statLine3">Груз: H=0 м | ΔP=0.00 | Vy=0.0</div>
     </div>
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      // =========================================================================
-      // 1. ВБУДОВАНІ .FMS ПЛАНИ (3 МАРШРУТИ + ЗАВАНТАЖЕННЯ ВЛАСНОГО .FMS)
-      // =========================================================================
-      const BUILTIN_FMS = [
-        {
-          name: "UKBB-EPWA.fms",
-          pts: [
-            { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
-            { id: "PIPIV", lat: 50.5783, lon: 30.1233 },
-            { id: "KOROP", lat: 50.8217, lon: 28.9150 },
-            { id: "SLV",   lat: 51.1250, lon: 26.8200 },
-            { id: "USTIL", lat: 50.8583, lon: 24.1617 },
-            { id: "BIGLU", lat: 51.2583, lon: 22.8417 },
-            { id: "BAMSO", lat: 51.7717, lon: 21.8250 },
-            { id: "EPWA",  lat: 52.1657, lon: 20.9671 }
-          ]
-        },
-        {
-          name: "UKBB-UKLL.fms",
-          pts: [
-            { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
-            { id: "PIPIV", lat: 50.5783, lon: 30.1233 },
-            { id: "KOROP", lat: 50.8217, lon: 28.9150 },
-            { id: "SLV",   lat: 51.1250, lon: 26.8200 },
-            { id: "USTIL", lat: 50.8583, lon: 24.1617 },
-            { id: "UKLL",  lat: 49.8125, lon: 23.9561 }
-          ]
-        },
-        {
-          name: "UKBB-LTFM.fms",
-          pts: [
-            { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
-            { id: "BO",    lat: 50.1200, lon: 30.7200 },
-            { id: "UMAN",  lat: 48.7500, lon: 30.2200 },
-            { id: "KRIVO", lat: 47.9200, lon: 30.5100 },
-            { id: "UKOO",  lat: 46.4268, lon: 30.6765 },
-            { id: "BALIK", lat: 43.9500, lon: 29.8500 },
-            { id: "LTFM",  lat: 41.2753, lon: 28.7519 }
-          ]
+<script>
+(function() {
+  const W = 960, H = 754;
+  const canvas = document.getElementById('sardCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const VERT_CREW  = ["К","А","Б","И","Н","А","","Э","К","И","П","А","Ж","А"];
+  const VERT_CARGO = ["Г","Р","У","З","О","В","А","Я","","К","А","Б","И","Н","А"];
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const yS = (saslY) => H - saslY;
+
+  const UVPD_RED_START = 190.0;
+  const UVPD_RED_SWEEP = 32.0;
+  const uvpdDiffToAngle = (d) => (d < 0) ? (222 - (Math.abs(d) / 0.04) * UVPD_RED_SWEEP) : (222 + (d / 0.6) * 124);
+  const vr75ToAngle = (v) => {
+    const av = Math.abs(v);
+    let d;
+    if (av <= 15) d = (av / 15) * 65;
+    else if (av <= 45) d = 65 + ((av - 15) / 30) * 60;
+    else d = 125 + ((Math.min(av, 75) - 45) / 30) * 55;
+    return (v >= 0) ? (180 - d) : (180 + d);
+  };
+
+  const UVPD_DIFF_LABELS = [
+    {v: -0.04, txt: "-,04", rf: 0.63},
+    {v:  0.00, txt: "0",    rf: 0.67},
+    {v:  0.20, txt: ",2",   rf: 0.68},
+    {v:  0.40, txt: ",4",   rf: 0.68},
+    {v:  0.60, txt: "+,6",  rf: 0.63},
+  ].map(o => {
+    const a = uvpdDiffToAngle(o.v) * Math.PI / 180;
+    return { c: Math.cos(a), s: Math.sin(a), txt: o.txt, rf: o.rf };
+  });
+
+  const dr = {
+    "il76/sard/dials/start_press_crew": 700.0,
+    "il76/sard/dials/start_press_cargo": 700.0,
+    "il76/sard/dials/diff_crew": 0.50,
+    "il76/sard/dials/diff_cargo": 0.50,
+    "il76/sard/dials/rate_crew": 0.18,
+    "il76/sard/dials/rate_cargo": 0.18,
+
+    "il76/sard/sw/diff_02": 0,
+    "il76/sard/sw/ditching": 0,
+    "il76/sard/sw/depress_crew": 0,
+    "il76/sard/sw/depress_cargo_main": 0,
+    "il76/sard/sw/depress_cargo_emerg": 0,
+    "il76/sard/sw/depress_all_l": 0,
+    "il76/sard/sw/depress_all_r": 0,
+    "il76/sard/sw/valves_crew": 0,
+    "il76/sard/sw/valves_cargo": 0,
+    "il76/sard/sw/frame14": 0,
+    "il76/sard/sw/reg_mode_crew": 1,
+    "il76/sard/sw/reg_mode_cargo": 1,
+
+    "il76/ecs/ind/flow_36": 4.7,
+    "il76/ecs/ind/flow_39": 4.7,
+
+    "il76/sard/ind/cab_alt_crew": 0.0,
+    "il76/sard/ind/cab_alt_cargo": 0.0,
+    "il76/sard/ind/cab_diff_crew": 0.0,
+    "il76/sard/ind/cab_diff_cargo": 0.0,
+    "il76/sard/ind/cab_vvi_crew": 0.0,
+    "il76/sard/ind/cab_vvi_cargo": 0.0,
+
+    "il76/sard/lamps/danger_diff_crew": 0,
+    "il76/sard/lamps/cab_alt_45_crew": 0,
+    "il76/sard/lamps/diff_02_crew": 0,
+    "il76/sard/lamps/cabins_connected": 0,
+    "il76/sard/lamps/valve_backup_crew": 0,
+    "il76/sard/lamps/cab_depress_crew": 0,
+    "il76/sard/lamps/high_diff_crew": 0,
+    "il76/sard/lamps/depress_on_crew": 0,
+
+    "il76/sard/lamps/danger_diff_cargo": 0,
+    "il76/sard/lamps/cab_alt_45_cargo": 0,
+    "il76/sard/lamps/diff_02_cargo": 0,
+    "il76/sard/lamps/cab_depress_cargo": 0,
+    "il76/sard/lamps/valve_backup_cargo": 0,
+    "il76/sard/lamps/depress_on_cargo": 0,
+    "il76/sard/lamps/ditching_on": 0,
+    "il76/sard/lamps/high_diff_cargo": 0,
+
+    "il76/sard/lamps/breathe_o2": 0,
+    "il76/sard/lamps/door_locked": 0,
+  };
+
+  const sim = {
+    alt_m: 0.0, p_crew: 760.0, p_cargo: 760.0,
+    diff_crew: 0.0, diff_cargo: 0.0, vvi_crew: 0.0, vvi_cargo: 0.0,
+    speed: 1, flowL_on: true, flowR_on: true,
+  };
+
+  const ui = {
+    cov_diff_02: 0, cov_ditching: 0, cov_dep_crew: 0, cov_dep_cargo: 0,
+    cov_safety_l: 0, cov_safety_r: 0,
+    diff_pulled: false,
+    diff_pulled_until: 0,
+    night_crew: 0, night_cargo: 0,
+    test_crew: false, test_cargo: false,
+    vvi_source: 0,
+  };
+
+  function calcAmbientPressure(alt_m) {
+    if (alt_m < 11000.0) {
+      return 760.0 * Math.pow(Math.max(0.0, 1.0 - 0.0000225577 * alt_m), 5.25588);
+    } else {
+      const p11 = 760.0 * Math.pow(1.0 - 0.0000225577 * 11000.0, 5.25588);
+      return p11 * Math.exp(-0.000157 * (alt_m - 11000.0));
+    }
+  }
+
+  function stepSard(dtRaw) {
+    const dt = Math.min(dtRaw, 0.05) * sim.speed;
+    const p_out = calcAmbientPressure(sim.alt_m);
+
+    let target_diff_crew = dr["il76/sard/dials/diff_crew"];
+    if (target_diff_crew < 0.01) target_diff_crew = 0.5;
+    let target_diff_cargo = dr["il76/sard/dials/diff_cargo"];
+    if (target_diff_cargo < 0.01) target_diff_cargo = 0.5;
+
+    let start_press_crew = dr["il76/sard/dials/start_press_crew"];
+    if (start_press_crew < 10.0) start_press_crew = 700.0;
+    let start_press_cargo = dr["il76/sard/dials/start_press_cargo"];
+    if (start_press_cargo < 10.0) start_press_cargo = 700.0;
+
+    let rate_limit_crew = dr["il76/sard/dials/rate_crew"];
+    if (rate_limit_crew < 0.01) rate_limit_crew = 0.18;
+    let rate_limit_cargo = dr["il76/sard/dials/rate_cargo"];
+    if (rate_limit_cargo < 0.01) rate_limit_cargo = 0.18;
+
+    const diff_02_on = dr["il76/sard/sw/diff_02"] === 1;
+    const ditching_on = dr["il76/sard/sw/ditching"] === 1;
+    const dep_crew = dr["il76/sard/sw/depress_crew"] === 1;
+    const dep_cargo_m = dr["il76/sard/sw/depress_cargo_main"] === 1;
+    const dep_cargo_e = dr["il76/sard/sw/depress_cargo_emerg"] === 1;
+    const dep_all = (dr["il76/sard/sw/depress_all_l"] === 1) || (dr["il76/sard/sw/depress_all_r"] === 1);
+    const frame14_open = dr["il76/sard/sw/frame14"] === 3;
+
+    if (diff_02_on) {
+      target_diff_crew = Math.min(target_diff_crew, 0.2);
+      target_diff_cargo = Math.min(target_diff_cargo, 0.2);
+    }
+
+    let p_target_crew = Math.max(p_out, p_out + target_diff_crew * 735.56);
+    if (p_out > start_press_crew) p_target_crew = p_out;
+    else if (p_target_crew > start_press_crew) p_target_crew = start_press_crew;
+
+    let p_target_cargo = Math.max(p_out, p_out + target_diff_cargo * 735.56);
+    if (p_out > start_press_cargo) p_target_cargo = p_out;
+    else if (p_target_cargo > start_press_cargo) p_target_cargo = start_press_cargo;
+
+    dr["il76/ecs/ind/flow_36"] = sim.flowL_on ? 4.7 : 0.0;
+    dr["il76/ecs/ind/flow_39"] = sim.flowR_on ? 4.7 : 0.0;
+    const has_flow = (dr["il76/ecs/ind/flow_36"] > 0.1) || (dr["il76/ecs/ind/flow_39"] > 0.1);
+
+    let tc_crew = 5.0, tc_cargo = 10.0;
+    if (!has_flow) {
+      p_target_crew = p_out; p_target_cargo = p_out;
+      tc_crew = 60.0; tc_cargo = 60.0;
+    }
+
+    const depress_crew_active = dep_crew || dep_all;
+    const depress_cargo_active = dep_cargo_m || dep_cargo_e || dep_all;
+
+    if (depress_crew_active) { p_target_crew = p_out; tc_crew = 2.0; }
+    if (depress_cargo_active) {
+      p_target_cargo = p_out;
+      tc_cargo = (dep_cargo_e || dep_all) ? 0.5 : 3.0;
+    }
+    if (ditching_on) {
+      tc_crew = 600.0; tc_cargo = 600.0;
+      if (!has_flow) { p_target_crew = p_out; p_target_cargo = p_out; }
+    }
+
+    let dp_crew = (p_target_crew - sim.p_crew) / tc_crew;
+    let dp_cargo = (p_target_cargo - sim.p_cargo) / tc_cargo;
+
+    if (has_flow && !ditching_on && !depress_crew_active && dp_crew > rate_limit_crew) dp_crew = rate_limit_crew;
+    if (has_flow && !ditching_on && !depress_cargo_active && dp_cargo > rate_limit_cargo) dp_cargo = rate_limit_cargo;
+
+    sim.p_crew += dp_crew * dt;
+    sim.p_cargo += dp_cargo * dt;
+
+    if (frame14_open && !ditching_on) {
+      const avg_p = (sim.p_crew + sim.p_cargo) * 0.5;
+      sim.p_crew += (avg_p - sim.p_crew) * Math.min(1.0, dt);
+      sim.p_cargo += (avg_p - sim.p_cargo) * Math.min(1.0, dt);
+      dr["il76/sard/lamps/cabins_connected"] = 1;
+    } else {
+      dr["il76/sard/lamps/cabins_connected"] = 0;
+    }
+
+    sim.vvi_crew = clamp(-dp_crew * 11.0, -30.0, 30.0);
+    sim.vvi_cargo = clamp(-dp_cargo * 11.0, -30.0, 30.0);
+    sim.diff_crew = Math.max(0.0, (sim.p_crew - p_out) / 735.56);
+    sim.diff_cargo = Math.max(-0.04, (sim.p_cargo - p_out) / 735.56);
+
+    const alt_crew = Math.max(0, (760.0 - sim.p_crew) * 11.0);
+    const alt_cargo = Math.max(0, (760.0 - sim.p_cargo) * 11.0);
+
+    dr["il76/sard/ind/cab_alt_crew"] = alt_crew;
+    dr["il76/sard/ind/cab_alt_cargo"] = alt_cargo;
+    dr["il76/sard/ind/cab_diff_crew"] = sim.diff_crew;
+    dr["il76/sard/ind/cab_diff_cargo"] = sim.diff_cargo;
+    dr["il76/sard/ind/cab_vvi_crew"] = sim.vvi_crew;
+    dr["il76/sard/ind/cab_vvi_cargo"] = sim.vvi_cargo;
+
+    dr["il76/sard/lamps/diff_02_crew"] = diff_02_on ? 1 : 0;
+    dr["il76/sard/lamps/diff_02_cargo"] = diff_02_on ? 1 : 0;
+    dr["il76/sard/lamps/breathe_o2"] = (alt_crew > 3870.0) ? 1 : 0;
+    dr["il76/sard/lamps/cab_alt_45_crew"] = (alt_crew > 4500.0) ? 1 : 0;
+    dr["il76/sard/lamps/cab_alt_45_cargo"] = (alt_cargo > 4500.0) ? 1 : 0;
+    dr["il76/sard/lamps/high_diff_crew"] = (sim.diff_crew > 0.55) ? 1 : 0;
+    dr["il76/sard/lamps/high_diff_cargo"] = (sim.diff_cargo > 0.55) ? 1 : 0;
+    dr["il76/sard/lamps/danger_diff_crew"] = (sim.diff_crew > 0.60) ? 1 : 0;
+    dr["il76/sard/lamps/danger_diff_cargo"] = (sim.diff_cargo > 0.60) ? 1 : 0;
+    dr["il76/sard/lamps/depress_on_crew"] = depress_crew_active ? 1 : 0;
+    dr["il76/sard/lamps/depress_on_cargo"] = depress_cargo_active ? 1 : 0;
+    dr["il76/sard/lamps/cab_depress_crew"] = (sim.diff_crew < 0.05) ? 1 : 0;
+    dr["il76/sard/lamps/cab_depress_cargo"] = (sim.diff_cargo < 0.05) ? 1 : 0;
+    dr["il76/sard/lamps/ditching_on"] = ditching_on ? 1 : 0;
+    dr["il76/sard/lamps/valve_backup_crew"] = (dr["il76/sard/sw/valves_crew"] === 2) ? 1 : 0;
+    dr["il76/sard/lamps/valve_backup_cargo"] = (dr["il76/sard/sw/valves_cargo"] === 2) ? 1 : 0;
+    dr["il76/sard/lamps/door_locked"] = (Math.abs(sim.p_crew - sim.p_cargo) > 3.67 && !frame14_open) ? 1 : 0;
+
+    document.getElementById('statLine1').textContent = `Pзовн: ${p_out.toFixed(1)} мм рт.ст. | H=${sim.alt_m.toFixed(0)} м`;
+    document.getElementById('statLine2').textContent = `Екіп: H=${alt_crew.toFixed(0)} м | ΔP=${sim.diff_crew.toFixed(2)} | Vy=${sim.vvi_crew.toFixed(1)}`;
+    document.getElementById('statLine3').textContent = `Груз: H=${alt_cargo.toFixed(0)} м | ΔP=${sim.diff_cargo.toFixed(2)} | Vy=${sim.vvi_cargo.toFixed(1)}`;
+  }
+
+  function fillRectS(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, yS(y + h), w, h); }
+  function strokeRectS(x, y, w, h, col, lw = 1) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(x + 0.5, yS(y + h) + 0.5, w - 1, h - 1); }
+  function circleS(cx, cy, r, fill, stroke, lw = 1) {
+    ctx.beginPath(); ctx.arc(cx, yS(cy), r, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+  function lineS(x1, y1, x2, y2, col, lw = 1.5) {
+    ctx.beginPath(); ctx.moveTo(x1, yS(y1)); ctx.lineTo(x2, yS(y2));
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+  }
+  function drawArrowS(x1, y1, x2, y2, col) {
+    lineS(x1, y1, x2, y2, col, 1.3);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 0.001) return;
+    const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+    lineS(x2, y2, x2 - ux * 4 + px * 2.5, y2 - uy * 4 + py * 2.5, col, 1.3);
+    lineS(x2, y2, x2 - ux * 4 - px * 2.5, y2 - uy * 4 - py * 2.5, col, 1.3);
+  }
+  function textS(x, y, txt, size, col, align = 'center', bold = false) {
+    ctx.fillStyle = col; ctx.font = `${bold ? '700 ' : ''}${size}px sans-serif`;
+    ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(txt, x, yS(y));
+  }
+  function drawArcRingS(cx, cy, rIn, rOut, startDegCCW, sweepDegCCW, col) {
+    const a1 = -startDegCCW * Math.PI / 180;
+    const a2 = -(startDegCCW + sweepDegCCW) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.arc(cx, yS(cy), rOut, a1, a2, true);
+    ctx.arc(cx, yS(cy), rIn, a2, a1, false);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill();
+  }
+  function drawScrew(cx, cy, r) {
+    circleS(cx, cy, r, '#707780', '#080a0c', 1);
+    lineS(cx - r * 0.65, cy - r * 0.65, cx + r * 0.65, cy + r * 0.65, '#080a0c', 1.2);
+  }
+  function drawDarkScrew(cx, cy, r) {
+    circleS(cx, cy, r, '#33373b', '#080a0c', 1);
+    lineS(cx - r * 0.65, cy - r * 0.65, cx + r * 0.65, cy + r * 0.65, '#080a0c', 1.2);
+  }
+  function drawPlate(x, y, w, h, l1, l2, sz = 8) {
+    fillRectS(x, y, w, h, '#121315');
+    strokeRectS(x, y, w, h, '#cfd5db', 1);
+    if (l2) {
+      textS(x + w * 0.5, y + h * 0.54, l1, sz, '#f2f5f7', 'center', true);
+      textS(x + w * 0.5, y + h * 0.14, l2, sz, '#f2f5f7', 'center', false);
+    } else {
+      textS(x + w * 0.5, y + (h - sz) * 0.5 + 1, l1, sz, '#f2f5f7', 'center', true);
+    }
+  }
+  function drawVerticalLabel(x, yTop, chars, step, sz) {
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i]) textS(x, yTop - i * step, chars[i], sz, '#f2f5f7', 'center', true);
+    }
+  }
+  function drawArcTextS(cx, cy, r, str, startDegCCW, stepDegCCW, rotOffsetDeg, sz) {
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === ' ') continue;
+      const deg = startDegCCW + i * stepDegCCW;
+      const rad = deg * Math.PI / 180;
+      const px = cx + Math.cos(rad) * r;
+      const py = yS(cy + Math.sin(rad) * r);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-(deg + rotOffsetDeg) * Math.PI / 180);
+      ctx.fillStyle = '#f2f5f7';
+      ctx.font = `700 ${sz}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawKnob(cx, cy, r, angDeg) {
+    circleS(cx + 2, cy - 2, r + 1, 'rgba(0,0,0,0.45)');
+    circleS(cx, cy, r, '#ccd1d6', '#090a0c', 1.2);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45 + angDeg) * Math.PI / 180;
+      circleS(cx + Math.cos(a) * r * 0.88, cy + Math.sin(a) * r * 0.88, r * 0.16, '#858c94');
+    }
+    circleS(cx, cy, r * 0.68, '#858c94');
+    circleS(cx, cy, r * 0.42, '#42474c');
+    circleS(cx, cy, r * 0.28, '#ccd1d6');
+    const rad = angDeg * Math.PI / 180;
+    lineS(cx - Math.cos(rad) * r * 0.22, cy - Math.sin(rad) * r * 0.22,
+          cx + Math.cos(rad) * r * 0.22, cy + Math.sin(rad) * r * 0.22, '#090a0c', 1.4);
+  }
+  function drawNeedle(cx, cy, len, tail, angDeg, lw = 2.8, col = '#f2f5f7') {
+    const rad = angDeg * Math.PI / 180;
+    lineS(cx - Math.cos(rad) * tail, cy - Math.sin(rad) * tail,
+          cx + Math.cos(rad) * len,  cy + Math.sin(rad) * len, col, lw);
+    circleS(cx, cy, 4.5, '#383d42');
+    circleS(cx, cy, 2.2, '#f2f5f7');
+  }
+  function drawTopLightBarBack(cx, cy, r) {
+    const xL = cx - r * 0.90, xR = cx + r * 0.90;
+    const yB = cy + r * 0.70, yT = cy + r * 1.18;
+    const cr = r * 0.26, bw = xR - xL;
+    // Обводка
+    circleS(xL + cr, yT - cr, cr + 1.5, '#08090b');
+    circleS(xR - cr, yT - cr, cr + 1.5, '#08090b');
+    fillRectS(xL + cr, yT - cr, bw - cr * 2, cr + 1.5, '#08090b');
+    fillRectS(xL - 1.5, yB - 1.5, bw + 3.0, (yT - cr) - yB + 1.5, '#08090b');
+    // Корпус
+    circleS(xL + cr, yT - cr, cr, '#24272a');
+    circleS(xR - cr, yT - cr, cr, '#24272a');
+    fillRectS(xL + cr, yT - cr, bw - cr * 2, cr, '#24272a');
+    fillRectS(xL, yB, bw, (yT - cr) - yB, '#24272a');
+    lineS(xL + cr, yT - 1.0, xR - cr, yT - 1.0, '#525960', 1.2);
+  }
+  function drawTopLightHoods(cx, cy, r) {
+    const sy = cy + r * 0.80;
+    drawDarkScrew(cx - r * 0.78, sy, 4.2);
+    drawDarkScrew(cx + r * 0.78, sy, 4.2);
+
+    const ly = cy + r * 0.98, dr = r * 0.165;
+    for (const sx of [cx - r * 0.56, cx + r * 0.56]) {
+      circleS(sx, ly, dr + 1.8, '#08090b');
+      circleS(sx, ly, dr, '#1c1d1f');
+      circleS(sx - 1.0, ly + 1.2, dr * 0.68, '#33373b');
+      circleS(sx - 2.2, ly + 2.6, dr * 0.34, '#6b727a');
+      circleS(sx - 2.8, ly + 3.2, dr * 0.14, '#bdc4cc');
+    }
+  }
+
+  function drawRegulator(x, y, w, h, title, drDiff, drStart, drRate, modeVal) {
+    textS(x + w * 0.5, y + h + 6, title, 12, '#f2f5f7', 'center', true);
+    fillRectS(x, y, w, h, '#0a0b0d');
+    fillRectS(x + 3, y + 3, w - 6, h - 6, '#1c1d1f');
+    strokeRectS(x + 2, y + 2, w - 4, h - 4, '#383d42', 1);
+
+    drawDarkScrew(x + 126, y + h - 20, 6);
+    drawDarkScrew(x + 334, y + h - 20, 6);
+    drawDarkScrew(x + 126, y + 20, 6);
+    drawDarkScrew(x + 334, y + 20, 6);
+
+    const lx = x + 114, ly = y + 136, lr = 68;
+    circleS(lx, ly, lr + 7, '#08090b');
+    circleS(lx, ly, lr + 3, '#26292c');
+    circleS(lx, ly, lr, '#0f1012');
+
+    for (let i = 0; i <= 12; i++) {
+      const ang = (208 - (i * 0.05 / 0.6) * 230) * Math.PI / 180;
+      const isMaj = (i % 2 === 0);
+      const r1 = lr - (isMaj ? 13 : 8), r2 = lr - 3;
+      lineS(lx + Math.cos(ang) * r1, ly + Math.sin(ang) * r1,
+            lx + Math.cos(ang) * r2, ly + Math.sin(ang) * r2, '#f2f5f7', isMaj ? 2.2 : 1.2);
+      if (isMaj) {
+        const rt = lr - 23;
+        textS(lx + Math.cos(ang) * rt, ly + Math.sin(ang) * rt - 4, i === 0 ? "0" : `0,${i / 2}`, 10, '#f2f5f7', 'center', true);
+      }
+    }
+    const a1 = (208 - (0.63 / 0.6) * 230) * Math.PI / 180;
+    const a2 = (208 - (0.65 / 0.6) * 230) * Math.PI / 180;
+    lineS(lx + Math.cos(a1) * (lr - 14), ly + Math.sin(a1) * (lr - 14), lx + Math.cos(a1) * (lr - 2), ly + Math.sin(a1) * (lr - 2), '#f2f5f7', 3);
+    lineS(lx + Math.cos(a2) * (lr - 14), ly + Math.sin(a2) * (lr - 14), lx + Math.cos(a2) * (lr - 2), ly + Math.sin(a2) * (lr - 2), '#f2f5f7', 3);
+
+    textS(lx, ly - 18, "ИЗБЫТ", 9, '#f2f5f7', 'center', true);
+    textS(lx, ly - 30, "ДАВЛЕНИЕ", 9, '#f2f5f7', 'center', true);
+    textS(lx, ly - 43, "КГ/СМ²", 8, '#d1d8de', 'center', false);
+
+    const diffV = clamp(dr[drDiff], 0, 0.63);
+    drawNeedle(lx, ly, lr - 10, 14, 208 - (diffV / 0.6) * 230, 2.8, '#f2f5f7');
+
+    drawArcRingS(lx, ly, lr + 10, lr + 23, -54, 54, '#121315');
+    drawArcRingS(lx, ly, lr + 22, lr + 23.5, -54, 54, '#cfd5db');
+    drawArcRingS(lx, ly, lr + 9.5, lr + 11, -54, 54, '#cfd5db');
+    drawArcTextS(lx, ly, lr + 16.5, "УПОР НА 0,63", -46, 3.8, 90, 7);
+
+    const rx = x + 342, ry = y + 136, rr = 68;
+    circleS(rx, ry, rr + 7, '#08090b');
+    circleS(rx, ry, rr + 3, '#26292c');
+    circleS(rx, ry, rr, '#0f1012');
+
+    for (let t = 45; t <= 80; t++) {
+      const ang = (195 - ((t - 45) / 35) * 210) * Math.PI / 180;
+      const isMaj = (t % 5 === 0);
+      const r1 = rr - (isMaj ? 12 : 6), r2 = rr - 3;
+      lineS(rx + Math.cos(ang) * r1, ry + Math.sin(ang) * r1,
+            rx + Math.cos(ang) * r2, ry + Math.sin(ang) * r2, '#f2f5f7', isMaj ? 2.0 : 1.0);
+      if (isMaj) {
+        const rt = rr - 23;
+        const lbl = (t % 10 === 0) ? String(t / 10) : `${Math.floor(t / 10)},${t % 10}`;
+        textS(rx + Math.cos(ang) * rt, ry + Math.sin(ang) * rt - 4, lbl, 9, '#f2f5f7', 'center', true);
+      }
+    }
+    textS(rx, ry + 12, "НАЧ.ГЕРМЕТ.", 8, '#f2f5f7', 'center', true);
+    textS(rx, ry + 2,  "ММ РТ.СТ.x100", 7, '#d1d8de', 'center', false);
+    textS(rx, ry - 18, "СКОР. ИЗМЕН.", 8, '#f2f5f7', 'center', true);
+    textS(rx, ry - 27, "ММ РТ.СТ./СЕК", 7, '#d1d8de', 'center', false);
+
+    const rateV = clamp(dr[drRate], 0.05, 0.50);
+    drawArcRingS(rx, ry, 34, 62, 245, 50, '#26292c');
+    fillRectS(rx - 18, ry - 52, 36, 17, '#0f1012');
+    strokeRectS(rx - 18, ry - 52, 36, 17, '#6b727a', 1);
+    textS(rx, ry - 48, rateV.toFixed(2).replace('.', ','), 10, '#f2f5f7', 'center', true);
+    lineS(rx, ry - 59, rx, ry - 53, '#f2f5f7', 1.8);
+
+    const startV = clamp(dr[drStart], 450, 800) / 100.0;
+    drawNeedle(rx, ry, rr - 11, 12, 195 - ((startV - 4.5) / 3.5) * 210, 2.5, '#f2f5f7');
+
+    const mx = x + 229, my = y + h - 38;
+    drawPlate(mx - 88, my + 4, 64, 18, "ВЫКЛЮЧЕН", null, 8);
+    drawArrowS(mx - 32, my + 27, mx - 80, my + 27, '#f2f5f7');
+    drawPlate(mx + 24, my + 4, 66, 20, "ПРОВЕРКА", "РЕГУЛИРОВКИ", 7);
+    drawArrowS(mx + 34, my + 29, mx + 82, my + 29, '#f2f5f7');
+    drawPlate(mx - 28, my - 46, 18, 42, "ВКЛ", null, 7);
+    drawArrowS(mx - 19, my - 28, mx - 19, my - 43, '#f2f5f7');
+
+    fillRectS(mx - 5, my - 34, 10, 40, '#08090b');
+    circleS(mx, my + 6, 10, '#08090b', '#383d42', 1.2);
+    const lang = (modeVal === 0) ? 180 : ((modeVal === 2) ? 0 : -90);
+    const lrad = lang * Math.PI / 180;
+    lineS(mx, my + 6, mx + Math.cos(lrad) * 28, my + 6 + Math.sin(lrad) * 28, '#383d42', 7);
+    lineS(mx, my + 6, mx + Math.cos(lrad) * 26, my + 6 + Math.sin(lrad) * 26, '#6b727a', 4);
+    circleS(mx, my + 6, 5, '#b8c0c7');
+
+    drawKnob(x + 44, y + 50, 17, diffV * 360);
+    drawPlate(x + 10, y + 6, 68, 22, "ИЗБЫТОЧНОЕ", "ДАВЛЕНИЕ", 7);
+
+    drawKnob(x + 229, y + 50, 17, (startV - 4.5) * 90);
+    drawPlate(x + 193, y + 6, 72, 22, "НАЧАЛО", "ГЕРМЕТИЗАЦИИ", 7);
+
+    const kx = x + 416, ky = y + 50;
+    drawArcRingS(kx, ky, 20, 31, 40, 175, '#121315');
+    drawArcRingS(kx, ky, 30, 31.5, 40, 175, '#cfd5db');
+    drawArcRingS(kx, ky, 19.5, 21, 40, 175, '#cfd5db');
+    drawArcTextS(kx, ky, 25.5, "БОЛЬШЕ", 202, -13.5, -90, 6.5);
+    drawArcRingS(kx, ky, 24.5, 26.5, 48, 62, '#f2f5f7');
+    drawArrowS(kx + Math.cos(106 * Math.PI / 180) * 25.5, ky + Math.sin(106 * Math.PI / 180) * 25.5,
+               kx + Math.cos(116 * Math.PI / 180) * 25.5, ky + Math.sin(116 * Math.PI / 180) * 25.5, '#f2f5f7');
+    drawKnob(kx, ky, 17, rateV * 500);
+    drawPlate(x + 372, y + 6, 80, 22, "СКОРОСТЬ", "ИЗМЕН. ДАВЛ.", 7);
+  }
+
+  function drawUVPD15(cx, cy, r, altM, diffKg) {
+    drawTopLightBarBack(cx, cy, r);
+    drawScrew(cx - r * 0.78, cy - r * 0.80, 5.5);
+    drawScrew(cx + r * 0.78, cy - r * 0.80, 5.5);
+
+    circleS(cx + 2, cy - 2, r + 5, 'rgba(0,0,0,0.45)');
+    circleS(cx, cy, r + 5, '#08090b');
+    circleS(cx, cy, r + 3, '#24272a');
+    circleS(cx, cy, r + 1, null, '#525960', 1);
+    circleS(cx, cy, r - 1, '#0f1012');
+
+    drawArcRingS(cx, cy, r * 0.16, r - 2, 0, 180, '#337a82');
+    drawArcRingS(cx, cy, r * 0.16, r - 2, UVPD_RED_START, UVPD_RED_SWEEP, '#ad2626');
+
+    for (let i = 0; i <= 15; i++) {
+      const ang = (180 - (i / 15) * 180) * Math.PI / 180;
+      const isMaj = (i % 5 === 0);
+      const r1 = r - (isMaj ? 15 : 9), r2 = r - 2;
+      lineS(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
+            cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2, '#f2f5f7', isMaj ? 2.2 : 1.2);
+      if (isMaj) {
+        const rt = r - 25;
+        textS(cx + Math.cos(ang) * rt, cy + Math.sin(ang) * rt - 5, String(i), 11, '#f2f5f7', 'center', true);
+      }
+    }
+
+    for (let i = 0; i <= 30; i++) {
+      const ang = uvpdDiffToAngle(i * 0.02) * Math.PI / 180;
+      const isMaj = (i % 10 === 0), isMid = (i % 5 === 0);
+      const r1 = r - (isMaj ? 15 : (isMid ? 11 : 7)), r2 = r - 2;
+      lineS(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
+            cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2, '#f2f5f7', isMaj ? 2.2 : 1.1);
+    }
+    const aNeg = uvpdDiffToAngle(-0.04) * Math.PI / 180;
+    lineS(cx + Math.cos(aNeg) * (r - 15), cy + Math.sin(aNeg) * (r - 15),
+          cx + Math.cos(aNeg) * (r - 2),  cy + Math.sin(aNeg) * (r - 2), '#f2f5f7', 2.2);
+
+    for (const lb of UVPD_DIFF_LABELS) {
+      const rr = r * lb.rf;
+      textS(cx + lb.c * rr, cy + lb.s * rr - 4, lb.txt, 10, '#f2f5f7', 'center', true);
+    }
+
+    textS(cx, cy + 21, "КМ", 8, '#f2f5f7', 'center', true);
+    textS(cx, cy + 11, "ВЫСОТА", 7, '#f2f5f7', 'center', false);
+    textS(cx, cy + 2,  "В КАБИНЕ", 7, '#f2f5f7', 'center', false);
+    textS(cx, cy - 15, "ПЕРЕПАД", 7, '#d1d8de', 'center', false);
+    textS(cx, cy - 24, "ДАВЛЕНИЙ", 7, '#d1d8de', 'center', false);
+    textS(cx, cy - 33, "КГ/СМ²", 7, '#d1d8de', 'center', false);
+
+    drawNeedle(cx, cy, r - 11, 12, 180 - (clamp(altM / 1000, 0, 15) / 15) * 180, 2.8, '#f2f5f7');
+    drawNeedle(cx, cy, r - 11, 12, uvpdDiffToAngle(clamp(diffKg, -0.04, 0.65)), 2.8, '#d1d8de');
+    drawTopLightHoods(cx, cy, r);
+  }
+
+  function drawVR75(cx, cy, r, vviMs) {
+    drawTopLightBarBack(cx, cy, r);
+    drawScrew(cx + r * 0.78, cy - r * 0.80, 5.5);
+    circleS(cx - r * 0.78, cy - r * 0.78, 9, '#08090b');
+    circleS(cx - r * 0.78, cy - r * 0.78, 6, '#33373b');
+    lineS(cx - r * 0.78 - 4, cy - r * 0.78 - 4, cx - r * 0.78 + 4, cy - r * 0.78 + 4, '#b8c0c7', 1.4);
+
+    circleS(cx + 2, cy - 2, r + 5, 'rgba(0,0,0,0.45)');
+    circleS(cx, cy, r + 5, '#08090b');
+    circleS(cx, cy, r + 3, '#24272a');
+    circleS(cx, cy, r + 1, null, '#525960', 1);
+    circleS(cx, cy, r - 1, '#0f1012');
+
+    const ticks = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 65, 75];
+    for (const tv of ticks) {
+      const isMaj = (tv === 0 || tv === 15 || tv === 45 || tv === 75);
+      for (const s of [-1, 1]) {
+        if ((tv === 0 && s === 1) || (tv === 75 && s === -1)) continue;
+        const ang = vr75ToAngle(tv * s) * Math.PI / 180;
+        const r1 = r - (isMaj ? 15 : 9), r2 = r - 2;
+        lineS(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1,
+              cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2, '#f2f5f7', isMaj ? 2.2 : 1.1);
+        if (isMaj) {
+          const rt = r - 26;
+          textS(cx + Math.cos(ang) * rt, cy + Math.sin(ang) * rt - 5, String(tv), 11, '#f2f5f7', 'center', true);
         }
-      ];
-      let fmsIndex = 0;
-
-      // =========================================================================
-      // 2. КОНСТАНТИ ТА СТАН (1:1 З ins_logic-v10.lua + override-v4.lua)
-      // =========================================================================
-      const K = {
-        R_EARTH: 6371.0,
-        SWITCH_KM_MIN: 1.0,
-        T_VNIM_ON: 120.0,
-        T_VNIM_OFF: 60.0,
-        SMENA_HOLD_SEC: 5.0,
-        ENFORCE_5MIN: true,
-        OFF_WAIT_SEC: 300.0,
-        DRIFT_KMH: 1.0,
-        HEAT_RATE: 5.0 / 60.0,
-        T_OPER: 20.0,
-        TOTAL_SEC: { 0: 35 * 60, 1: 60 * 60, 2: 30 * 60, 3: 10 * 60 },
-        DASH: "-----"
-      };
-
-      const D = {
-        power: 0, mode_sw: 0, method_sw: 0, param_sw: 2, ppm_sw: 1,
-        auto_sw: 1, accel: 60, lamp_btn: 0, auto_data: 1, sw_upr: 0,
-        l_obogr: 0, l_gotov: 0, l_kv: 0, l_otkaz: 0, l_batar: 0, l_vnim: 0,
-        k_vvod: 0, k_izm: 0, k_ost: 0,
-        ind_top: "", ind_bot: "", ind_odo: "",
-        pg: 90, state: 0, load_st: 1, hint_ok: 1, hint_lat: 50.3450, hint_lon: 30.8947,
-        active: 0, smena_lzp: 0, cdi: 0.0, zpu: 0.0, z: 0.0, dist: 0.0,
-        gs: 0.0, drift: 0.0, count: 0, num: 0, name: "", wlat: 0.0, wlon: 0.0,
-        file: "", leg_a: 1, leg_b: 2, leg_seq: 0,
-        nvpb_wpt: 2
-      };
-
-      const S = {
-        ppm: {}, route: [], route_s: 0, leg_a: 1, leg_b: 2,
-        dir: { from: null, prev_s_rem: null, plat: null, plon: null, t: null, log_t: -100.0, log_why: null, seq: 0 },
-        direct_to: false, phase: "off", cur_pg: 90.0, now_t: 0.0, gs_now: 0.0, psi_now: 180.0,
-        was_on: false, off_time: null, fault: false, temp_int: 5.0,
-        started: false, ready: false, locked_method: 0, align_t: 0.0, hdg_err0: 0.0,
-        phi0: null, lam0: null, snap_lat: null, snap_lon: null,
-        hdg_set: false, hdg_bias: 0.0, nav_started: false, drift_km: 0.0, drift_dir: 0.0,
-        last_switch_time: -100.0, entry: null,
-        frozen: false, frozen_top: "", frozen_bot: "", live_top: "", live_bot: ""
-      };
-
-      const SIM = {
-        lat: 50.3450, lon: 30.8947,
-        psi_true: 180.0, hpath: 180.0,
-        tas_kmh: 0.0, gs_kmh: 0.0, airborne: false,
-        // Вітер — виключно для дисплея УВІ U/δ (нульовий вплив на траєкторію та АП!)
-        wind_display_kmh: 0.0, wind_display_dir: 270.0,
-        amb_temp: 5.0, sim_time: 0.0, warp: 1,
-        ap_on: false, sw_343: 1, horiz_on: false,
-        manual_bank_deg: 0.0, bank_deg: 0.0,
-        // PD фільтр бокового каналу САУ (override-v4.lua)
-        last_leg_seq: -1, last_use_ins: false,
-        last_dots: 0.0, smooth_dot_rate: 0.0,
-        track: [{ lat: 50.3450, lon: 30.8947 }]
-      };
-
-      let list_scroll = 0;
-      const MAX_VISIBLE_ROWS = 18;
-      let ui_scale = 1.0;
-
-      // =========================================================================
-      // 3. ЛОГУВАННЯ SASLLog.txt
-      // =========================================================================
-      function logSASL(msg, level = "INFO") {
-        const box = document.getElementById("sasl-log");
-        if (!box) return;
-        const d = document.createElement("div");
-        const tStr = SIM.sim_time.toFixed(1).padStart(6, " ");
-        const cls = level === "WARN" ? "log-warn" : level === "ERR" ? "log-err" : "log-info";
-        d.innerHTML = `<span class="log-ts">[T+${tStr}s]</span> <span class="${cls}">${msg}</span>`;
-        box.appendChild(d);
-        if (box.childNodes.length > 160) box.removeChild(box.firstChild);
-        box.scrollTop = box.scrollHeight;
       }
+    }
+    textS(cx, cy + 20, "М/СЕК", 8, '#f2f5f7', 'center', true);
+    textS(cx - 22, cy + 7, "ПОДЪЕМ", 7, '#d1d8de', 'center', false);
+    textS(cx - 22, cy - 15, "СПУСК", 7, '#d1d8de', 'center', false);
+    textS(cx, cy - 28, "ВР-75ПБ", 7, '#6b727a', 'center', false);
 
-      // =========================================================================
-      // 4. ГЕОДЕЗІЯ ТА ФОРМАТУВАННЯ (1:1 З ins_logic-v10.lua)
-      // =========================================================================
-      const rad = d => d * Math.PI / 180.0;
-      const deg = r => r * 180.0 / Math.PI;
-      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const norm180 = a => ((a + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+    drawNeedle(cx, cy, r - 10, 14, vr75ToAngle(clamp(vviMs, -75, 75)), 2.8, '#f2f5f7');
+    drawTopLightHoods(cx, cy, r);
+    textS(cx, cy - r - 18, ui.vvi_source === 0 ? "ВАРИОМЕТР КАБИНЫ" : "ВАРИОМЕТР КАБИНЫ (ГРУЗ)", 8, '#f2f5f7', 'center', true);
+  }
 
-      function calc_distance(lat1, lon1, lat2, lon2) {
-        const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
-        const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * (Math.sin(dLon * 0.5) ** 2);
-        return K.R_EARTH * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0.0, 1.0 - a)));
+  const CREW_LAMPS = [
+    {dr:"il76/sard/lamps/danger_diff_crew", t1:"ОПАСНЫЙ", t2:"ПЕРЕПАД", col:"red"},
+    {dr:"il76/sard/lamps/cab_alt_45_crew",  t1:"ВЫСОТА В",t2:"КАБ 4,5КМ",col:"red"},
+    {dr:"il76/sard/lamps/diff_02_crew",     t1:"ПЕРЕПАД", t2:"0,2 ВКЛ", col:"amb"},
+    {dr:"il76/sard/lamps/cabins_connected", t1:"КАБИНЫ",  t2:"СООБЩ",   col:"grn"},
+    {dr:"il76/sard/lamps/valve_backup_crew",t1:"ВЫП КЛАП",t2:"НА ДУБЛЕРЕ",col:"amb"},
+    {dr:"il76/sard/lamps/cab_depress_crew", t1:"КАБИНА",  t2:"РАЗГЕРМ", col:"red"},
+    {dr:"il76/sard/lamps/high_diff_crew",   t1:"ПОВЫШ",   t2:"ПЕРЕПАД", col:"amb"},
+    {dr:"il76/sard/lamps/depress_on_crew",  t1:"РАЗГЕРМ", t2:"ВКЛЮЧЕНА",col:"amb"},
+    {dr:null, t1:"", t2:"", col:"off"},
+    {dr:null, t1:"", t2:"", col:"off"},
+  ];
+  const CARGO_LAMPS = [
+    {dr:"il76/sard/lamps/danger_diff_cargo", t1:"ОПАСНЫЙ", t2:"ПЕРЕПАД", col:"red"},
+    {dr:"il76/sard/lamps/cab_alt_45_cargo",  t1:"ВЫСОТА В",t2:"КАБ 4,5КМ",col:"red"},
+    {dr:"il76/sard/lamps/diff_02_cargo",     t1:"ПЕРЕПАД", t2:"0,2 ВКЛ", col:"amb"},
+    {dr:"il76/sard/lamps/cab_depress_cargo", t1:"КАБИНА",  t2:"РАЗГЕРМ", col:"red"},
+    {dr:"il76/sard/lamps/valve_backup_cargo",t1:"ВЫП КЛАП",t2:"НА ДУБЛЕРЕ",col:"amb"},
+    {dr:"il76/sard/lamps/depress_on_cargo",  t1:"РАЗГЕРМ", t2:"ВКЛЮЧЕНА",col:"amb"},
+    {dr:"il76/sard/lamps/ditching_on",       t1:"ВКЛ ГЕРМ",t2:"ПРИВОДНЕН",col:"grn"},
+    {dr:"il76/sard/lamps/high_diff_cargo",   t1:"ПОВЫШ",   t2:"ПЕРЕПАД", col:"amb"},
+    {dr:null, t1:"", t2:"", col:"off"},
+    {dr:null, t1:"", t2:"", col:"off"},
+  ];
+
+  function drawAnnBlock(x, y, w, h, lamps, isNight, isTest, vChars) {
+    drawVerticalLabel(x - 10, y + h - 14, vChars, 9.5, 8);
+    fillRectS(x, y, w, h, '#282a2d');
+    strokeRectS(x, y, w, h, '#08090b', 1.2);
+
+    const pad = 4, gapX = 4, gapY = 3;
+    const lw = (w - pad * 2 - gapX) * 0.5, lh = 22;
+
+    for (let i = 0; i < 10; i++) {
+      const row = Math.floor(i / 2), col = i % 2;
+      const lx = x + pad + col * (lw + gapX);
+      const ly = y + h - pad - (row + 1) * lh - row * gapY;
+      const item = lamps[i];
+      const lit = item.dr ? (isTest || dr[item.dr] > 0.5) : false;
+
+      let bg = '#616366', tc = '#3a3c3f';
+      if (lit) {
+        tc = '#101214';
+        if (item.col === 'red') bg = isNight ? '#8c1a14' : '#f22e24';
+        else if (item.col === 'grn') bg = isNight ? '#1f7a2e' : '#38db57';
+        else bg = isNight ? '#8f6614' : '#f5b824';
       }
-
-      function calc_bearing(lat1, lon1, lat2, lon2) {
-        const dLon = rad(lon2 - lon1), la1 = rad(lat1), la2 = rad(lat2);
-        const y = Math.sin(dLon) * Math.cos(la2);
-        const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLon);
-        return (deg(Math.atan2(y, x)) + 360.0) % 360.0;
+      fillRectS(lx, ly, lw, lh, bg);
+      strokeRectS(lx, ly, lw, lh, '#08090b', 1);
+      if (item.t1) {
+        textS(lx + lw * 0.5, ly + 12, item.t1, 8, tc, 'center', true);
+        textS(lx + lw * 0.5, ly + 2,  item.t2, 8, tc, 'center', true);
       }
+    }
+    const dy = y + 5;
+    textS(x + 28, dy + 4, "ДЕНЬ", 8, isNight ? '#6b727a' : '#f2f5f7', 'center', true);
+    textS(x + w - 28, dy + 4, "НОЧЬ", 8, isNight ? '#f2f5f7' : '#6b727a', 'center', true);
+    const kx = x + w * 0.5, ky = dy + 9;
+    drawArcRingS(kx, ky, 6.0, 8.0, 40, 270, '#f2f5f7');
+    const ka = (isNight ? 30 : 150) * Math.PI / 180;
+    lineS(kx, ky, kx + Math.cos(ka) * 5.5, ky + Math.sin(ka) * 5.5, '#f2f5f7', 1.8);
+  }
 
-      function calc_orthodromic_track(a_lat, brng12_deg, along_km) {
-        const la1 = rad(a_lat), brng = rad(brng12_deg), sigma = along_km / K.R_EARTH;
-        const y = Math.cos(la1) * Math.sin(brng);
-        const x = Math.cos(la1) * Math.cos(sigma) * Math.cos(brng) - Math.sin(la1) * Math.sin(sigma);
-        return (deg(Math.atan2(y, x)) + 360.0) % 360.0;
+  function drawGuarded(x, y, w, h, isRed, covOpen, swOn, l1, l2) {
+    if (l1) textS(x + w * 0.5, y + h + 14, l1, 8, '#f2f5f7', 'center', true);
+    if (l2) textS(x + w * 0.5, y + h + 4,  l2, 8, '#d1d8de', 'center', false);
+    const cMain = isRed ? '#941a1a' : '#1f2124';
+    const cHi   = isRed ? '#cc332e' : '#42474c';
+    if (!covOpen) {
+      fillRectS(x + 2, y - 2, w, h, 'rgba(0,0,0,0.45)');
+      fillRectS(x, y, w, h, cMain);
+      fillRectS(x + 3, y + h - 10, w - 6, 7, cHi);
+      strokeRectS(x, y, w, h, '#08090b', 1.2);
+      circleS(x + w * 0.5, y + 13, 6, '#08090b');
+      circleS(x + w * 0.5, y + 13, 3.5, '#6b727a');
+    } else {
+      fillRectS(x, y, w, h, '#08090b');
+      strokeRectS(x, y, w, h, cHi, 1.4);
+      fillRectS(x + 2, y + h - 10, w - 4, 10, cMain);
+      strokeRectS(x + 2, y + h - 10, w - 4, 10, cHi, 1);
+      const cx = x + w * 0.5, cy = y + h * 0.44;
+      circleS(cx, cy, 8, '#c7a36b');
+      circleS(cx, cy, 5, '#08090b');
+      const ty = swOn ? (cy + 14) : (cy - 14);
+      lineS(cx, cy, cx, ty, '#dcd6c8', 5);
+      circleS(cx, ty, 4.5, swOn ? '#ffffff' : '#dcd6c8');
+    }
+  }
+
+  function drawDoubleRed(x, y, w, h, covOpen, sw1, sw2) {
+    if (!covOpen) {
+      fillRectS(x + 2, y - 2, w, h, 'rgba(0,0,0,0.45)');
+      fillRectS(x, y + 6, w, h - 10, '#941a1a');
+      fillRectS(x + 12, y, w - 24, h + 2, '#941a1a');
+      fillRectS(x + w * 0.5 - 7, y - 3, 14, h + 6, '#cc332e');
+      strokeRectS(x, y + 6, w, h - 10, '#08090b', 1.2);
+      strokeRectS(x + w * 0.5 - 7, y - 3, 14, h + 6, '#08090b', 1.2);
+      circleS(x + w * 0.22, y + h * 0.50, 7, '#85663d');
+      circleS(x + w * 0.22, y + h * 0.50, 4.5, '#dcd6c8');
+      circleS(x + w * 0.78, y + h * 0.50, 7, '#85663d');
+      circleS(x + w * 0.78, y + h * 0.50, 4.5, '#dcd6c8');
+    } else {
+      fillRectS(x, y, w, h, '#08090b');
+      strokeRectS(x, y, w, h, '#cc332e', 1.4);
+      fillRectS(x + 2, y + h - 10, w - 4, 10, '#941a1a');
+      const xs = [x + w * 0.25, x + w * 0.75], sts = [sw1, sw2];
+      for (let i = 0; i < 2; i++) {
+        const cx = xs[i], cy = y + h * 0.44;
+        circleS(cx, cy, 7.5, '#c7a36b');
+        const ty = sts[i] ? (cy + 13) : (cy - 13);
+        lineS(cx, cy, cx, ty, '#dcd6c8', 5);
+        circleS(cx, ty, 4, sts[i] ? '#ffffff' : '#dcd6c8');
       }
+    }
+  }
 
-      // Знак Z як у ins_logic / nvpb_fms: Z > 0 => літак ЛІВОРУЧ від ЛЗП (потрібен доворот ПРАВОРУЧ)
-      function cross_along(p_lat, p_lon, a_lat, a_lon, brng12_deg) {
-        const d13 = calc_distance(a_lat, a_lon, p_lat, p_lon) / K.R_EARTH;
-        const brng13 = rad(calc_bearing(a_lat, a_lon, p_lat, p_lon));
-        const brng12 = rad(brng12_deg);
-        const d_brng = brng12 - brng13;
-        const s = clamp(Math.sin(d13) * Math.sin(d_brng), -1.0, 1.0);
-        return [Math.asin(s) * K.R_EARTH, Math.atan2(Math.sin(d13) * Math.cos(d_brng), Math.cos(d13)) * K.R_EARTH];
+  function drawToggle3(cx, cy, pos) {
+    circleS(cx, cy, 11, '#c7a36b', '#85663d', 1.2);
+    circleS(cx, cy, 6.5, '#08090b');
+    const dy = (pos === 0) ? 15 : ((pos === 2) ? -15 : 0);
+    if (dy !== 0) {
+      lineS(cx, cy, cx, cy + dy, '#dcd6c8', 5);
+      circleS(cx, cy + dy, 4.5, '#ffffff');
+    } else {
+      circleS(cx, cy, 5.5, '#dcd6c8');
+      circleS(cx, cy, 3, '#ffffff');
+    }
+  }
+
+  function drawFrame14(cx, cy, pos) {
+    circleS(cx, cy, 13, '#bdc4cc');
+    circleS(cx, cy, 10, '#707780');
+    circleS(cx, cy, 6, '#08090b');
+    let dx = 0, dy = 18;
+    if (pos === 1) { dx = -16; dy = 0; }
+    else if (pos === 2) { dx = -13; dy = -14; }
+    else if (pos === 3) { dx = 13; dy = -14; }
+    lineS(cx, cy, cx + dx, cy + dy, '#f2f5f7', 5.5);
+    circleS(cx + dx, cy + dy, 4.5, '#bdc4cc');
+
+    textS(cx,      cy + 25, "АВТ",  8, pos === 0 ? '#f5b824' : '#f2f5f7', 'center', true);
+    textS(cx - 28, cy - 3,  "ОТКЛ", 8, pos === 1 ? '#f5b824' : '#f2f5f7', 'center', true);
+    textS(cx - 22, cy - 28, "ЗАКР.",8, pos === 2 ? '#f5b824' : '#f2f5f7', 'center', true);
+    textS(cx + 24, cy - 28, "ОТКР.",8, pos === 3 ? '#f5b824' : '#f2f5f7', 'center', true);
+  }
+
+  function drawDiffSetter(x, y, w, h) {
+    fillRectS(x, y, w, h, '#6b828f');
+    strokeRectS(x, y, w, h, '#e6f0f7', 1.2);
+    textS(x + w * 0.5, y + h - 18, "ЗАДАТЧИК", 11, '#f2f5f7', 'center', true);
+    textS(x + w * 0.5, y + h - 32, "ПЕРЕПАДА ДАВЛЕНИЯ", 10, '#f2f5f7', 'center', true);
+
+    const cx = x + w * 0.5, cy = y + 86, r = 74;
+    circleS(cx, cy, r + 3, '#08090b');
+    circleS(cx, cy, r, '#1c1d1f');
+    drawDarkScrew(cx - 50, cy + 44, 4.5);
+    drawDarkScrew(cx + 50, cy + 44, 4.5);
+    drawDarkScrew(cx - 50, cy - 44, 4.5);
+    drawDarkScrew(cx + 50, cy - 44, 4.5);
+
+    drawArcRingS(cx, cy, r - 20, r - 12, 125, 115, '#f2f5f7');
+    drawArcRingS(cx, cy, r - 18, r - 14, 130, 105, '#1c1d1f');
+
+    const dCr = clamp(dr["il76/sard/dials/diff_crew"], 0.20, 0.63);
+    const dCg = clamp(dr["il76/sard/dials/diff_cargo"], 0.20, 0.63);
+    const div = Math.abs(dCr - dCg) > 0.015;
+    fillRectS(cx - 20, cy + 41, 40, 18, '#0f1012');
+    strokeRectS(cx - 20, cy + 41, 40, 18, ui.diff_pulled ? '#f5b824' : '#6b727a', 1);
+    textS(cx, cy + 45, dCr.toFixed(2).replace('.', ',') + (div ? '*' : ''), 11, '#f2f5f7', 'center', true);
+    textS(cx, cy + 25, "КГС/СМ²", 10, '#f2f5f7', 'center', true);
+
+    const lr = ui.diff_pulled ? 20 : 18;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * 60 + 30) * Math.PI / 180;
+      circleS(cx + Math.cos(a) * lr, cy - 2 + Math.sin(a) * lr, 9, ui.diff_pulled ? '#525960' : '#26292c');
+    }
+    circleS(cx, cy - 2, 20, '#0f1012', ui.diff_pulled ? '#f5b824' : '#6b727a', 1.4);
+    textS(cx, cy - 6, ui.diff_pulled ? "ОТТЯНУТ" : "ОТТЯНУТЬ", 7, ui.diff_pulled ? '#f5b824' : '#f2f5f7', 'center', true);
+
+    textS(cx, cy - 39, "УСТАНОВЛЕНЫ", 7, '#d1d8de', 'center', false);
+    textS(cx, cy - 49, "ОГРАНИЧИТЕЛИ", 7, '#d1d8de', 'center', false);
+    textS(cx, cy - 59, "0,2-0,8", 8, '#f2f5f7', 'center', true);
+  }
+
+  function drawTelemetryBox(x, y, w, h) {
+    fillRectS(x, y, w, h, '#ebf3fa');
+    strokeRectS(x, y, w, h, '#08090b', 1.2);
+
+    let ty = y + h - 18;
+    textS(x + 8, ty, "РЛЭ САРД Ил-76МД:", 10, '#141a1f', 'left', true); ty -= 16;
+    textS(x + 8, ty, "Норм. ΔP: 0,5 ± 0,02 кг/см²", 9, '#141a1f', 'left', false); ty -= 14;
+    textS(x + 8, ty, "H=12 км -> Hкаб 3200±300 м", 9, '#141a1f', 'left', false);
+    lineS(x + 8, ty - 6, x + w - 8, ty - 6, '#6b727a', 1); ty -= 22;
+
+    textS(x + 8, ty, `ЭКИП: H=${dr["il76/sard/ind/cab_alt_crew"].toFixed(0)}м  ΔP=${dr["il76/sard/ind/cab_diff_crew"].toFixed(2).replace('.', ',')}`, 9, '#141a1f', 'left', true); ty -= 16;
+    textS(x + 8, ty, `ГРУЗ: H=${dr["il76/sard/ind/cab_alt_cargo"].toFixed(0)}м  ΔP=${dr["il76/sard/ind/cab_diff_cargo"].toFixed(2).replace('.', ',')}`, 9, '#141a1f', 'left', true); ty -= 16;
+    textS(x + 8, ty, `СКВ расход Л:${dr["il76/ecs/ind/flow_36"].toFixed(1).replace('.', ',')}  П:${dr["il76/ecs/ind/flow_39"].toFixed(1).replace('.', ',')}`, 9, '#141a1f', 'left', false);
+
+    const o2 = dr["il76/sard/lamps/breathe_o2"] > 0.5 || ui.test_crew;
+    const door = dr["il76/sard/lamps/door_locked"] > 0.5 || ui.test_crew;
+    const by = y + 10;
+    fillRectS(x + 8, by, w * 0.5 - 12, 24, o2 ? '#f22e24' : '#33373b');
+    textS(x + 8 + (w * 0.5 - 12) * 0.5, by + 8, "ДЫШИ О2", 8, o2 ? '#ffffff' : '#6b727a', 'center', true);
+
+    fillRectS(x + w * 0.5 + 4, by, w * 0.5 - 12, 24, door ? '#f5b824' : '#33373b');
+    textS(x + w * 0.5 + 4 + (w * 0.5 - 12) * 0.5, by + 8, "ДВЕРЬ БЛОК", 8, door ? '#101214' : '#6b727a', 'center', true);
+  }
+
+  function drawAll() {
+    fillRectS(0, 0, W, H, '#191f24');
+
+    fillRectS(8, 466, W - 16, 280, '#6b828f');
+    strokeRectS(8, 466, W - 16, 280, '#e6f0f7', 1.2);
+    drawRegulator(16,  474, 458, 248, "РЕГ. ДАВЛ. КАБИНЫ ЭКИПАЖА",
+      "il76/sard/dials/diff_crew", "il76/sard/dials/start_press_crew", "il76/sard/dials/rate_crew", dr["il76/sard/sw/reg_mode_crew"]);
+    drawRegulator(486, 474, 458, 248, "РЕГ. ДАВЛ. ГРУЗОВОЙ КАБИНЫ",
+      "il76/sard/dials/diff_cargo", "il76/sard/dials/start_press_cargo", "il76/sard/dials/rate_cargo", dr["il76/sard/sw/reg_mode_cargo"]);
+
+    drawTelemetryBox(8, 240, 214, 218);
+    drawDiffSetter(8, 10, 214, 222);
+
+    fillRectS(232, 10, 178, 202, '#6b828f');
+    fillRectS(408, 10, 178, 366, '#6b828f');
+    fillRectS(584, 10, 368, 448, '#6b828f');
+
+    lineS(232, 10,  952, 10,  '#e6f0f7', 2);
+    lineS(952, 10,  952, 458, '#e6f0f7', 2);
+    lineS(584, 458, 952, 458, '#e6f0f7', 2);
+    lineS(584, 376, 584, 458, '#e6f0f7', 2);
+    lineS(408, 376, 584, 376, '#e6f0f7', 2);
+    lineS(408, 212, 408, 376, '#e6f0f7', 2);
+    lineS(232, 212, 408, 212, '#e6f0f7', 2);
+    lineS(232, 10,  232, 212, '#e6f0f7', 2);
+
+    drawVR75(320, 114, 70, ui.vvi_source === 0 ? dr["il76/sard/ind/cab_vvi_crew"] : dr["il76/sard/ind/cab_vvi_cargo"]);
+    drawUVPD15(492, 286, 70, dr["il76/sard/ind/cab_alt_crew"], dr["il76/sard/ind/cab_diff_crew"]);
+    drawUVPD15(492, 114, 70, dr["il76/sard/ind/cab_alt_cargo"], dr["il76/sard/ind/cab_diff_cargo"]);
+
+    drawAnnBlock(604, 198, 150, 152, CREW_LAMPS,  ui.night_crew,  ui.test_crew,  VERT_CREW);
+    drawAnnBlock(604, 26,  150, 152, CARGO_LAMPS, ui.night_cargo, ui.test_cargo, VERT_CARGO);
+
+    const swY = 362, swH = 54;
+    drawGuarded(602, swY, 34, swH, false, ui.cov_diff_02,  dr["il76/sard/sw/diff_02"] > 0.5, "ПЕРЕПАД", "0,2 вкл.");
+    drawGuarded(646, swY, 34, swH, true,  ui.cov_ditching, dr["il76/sard/sw/ditching"] > 0.5, "ГЕРМЕТ", "ПРИВОДН");
+
+    lineS(692, swY - 4, 692, 450, '#f2f5f7', 2);
+    textS(775, 444, "КАБИНЫ", 9, '#f2f5f7', 'center', true);
+    textS(775, 433, "ЭКИПАЖ  |  ГРУЗОВАЯ", 8, '#f2f5f7', 'center', true);
+    textS(775, 422, "РАЗГЕРМЕТИЗ.", 9, '#f2f5f7', 'center', true);
+
+    drawGuarded(704, swY, 34, swH, true, ui.cov_dep_crew, dr["il76/sard/sw/depress_crew"] > 0.5);
+    drawDoubleRed(754, swY, 92, swH, ui.cov_dep_cargo, dr["il76/sard/sw/depress_cargo_main"] > 0.5, dr["il76/sard/sw/depress_cargo_emerg"] > 0.5);
+
+    textS(850, 342, "УПР. ПРЕДОХР. КЛАП.", 9, '#f2f5f7', 'center', true);
+    drawGuarded(770, 274, 34, 58, false, ui.cov_safety_l, dr["il76/sard/sw/depress_all_l"] > 0.5);
+    drawGuarded(820, 274, 34, 58, false, ui.cov_safety_r, dr["il76/sard/sw/depress_all_r"] > 0.5);
+    textS(862, 318, "ДУБЛИР ДАТЧ", 8, '#f2f5f7', 'left', false);
+    textS(862, 282, "ОСНОВН ДАТЧ", 8, '#f2f5f7', 'left', false);
+
+    textS(850, 250, "УПРАВЛ ВЫПУСКН КЛАПАНОМ", 8, '#f2f5f7', 'center', true);
+    textS(812, 238, "АВТОМАТ", 8, '#f2f5f7', 'center', false);
+    drawToggle3(790, 206, dr["il76/sard/sw/valves_crew"]);
+    drawToggle3(834, 206, dr["il76/sard/sw/valves_cargo"]);
+    textS(862, 210, "ОСНОВН.", 8, '#f2f5f7', 'left', false);
+    textS(862, 200, "РЕГУЛЯТ", 8, '#f2f5f7', 'left', false);
+    textS(812, 174, "ДУБЛИР РЕГУЛЯТ.", 8, '#f2f5f7', 'center', false);
+
+    textS(838, 152, "МЕЖКАБ ЗАСЛОН", 9, '#f2f5f7', 'center', true);
+    drawFrame14(838, 90, dr["il76/sard/sw/frame14"]);
+  }
+
+  function getSaslCoords(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (ev.clientX - rect.left) * (W / rect.width),
+      y: H - (ev.clientY - rect.top) * (H / rect.height),
+    };
+  }
+
+  function handlePointerAction(ev, isRight) {
+    const { x, y } = getSaslCoords(ev);
+    const regs = [
+      {ox: 16,  diff:"il76/sard/dials/diff_crew",  start:"il76/sard/dials/start_press_crew",  rate:"il76/sard/dials/rate_crew",  mdr:"il76/sard/sw/reg_mode_crew"},
+      {ox: 486, diff:"il76/sard/dials/diff_cargo", start:"il76/sard/dials/start_press_cargo", rate:"il76/sard/dials/rate_cargo", mdr:"il76/sard/sw/reg_mode_cargo"},
+    ];
+    for (const r of regs) {
+      const ry = 474;
+      const mx = r.ox + 229, my = ry + 210;
+      if (x >= mx - 88 && x <= mx - 24 && y >= my + 4 && y <= my + 30) { dr[r.mdr] = 0; return; }
+      if (x >= mx + 24 && x <= mx + 90 && y >= my + 4 && y <= my + 32) { dr[r.mdr] = 2; return; }
+      if (x >= mx - 28 && x <= mx - 10 && y >= my - 46 && y <= my - 4) { dr[r.mdr] = 1; return; }
+      if (Math.abs(x - mx) < 22 && Math.abs(y - my) < 34) {
+        dr[r.mdr] = clamp(dr[r.mdr] + (isRight ? -1 : 1), 0, 2); return;
       }
-
-      function calc_leg(plat, plon, gs_kmh) {
-        let a = S.dir.from || S.route[S.leg_a - 1];
-        let b = S.route[S.leg_b - 1];
-        if (!a) a = b;
-        if (!b) b = a;
-        if (!b || b.lat == null || b.lon == null) return null;
-        const dist_to_b = calc_distance(plat, plon, b.lat, b.lon);
-        const leg_len = calc_distance(a.lat, a.lon, b.lat, b.lon);
-        let brng12, z, along, s_ost, s_along_rem;
-        if ((!S.dir.from && S.leg_a === S.leg_b) || leg_len < 0.05) {
-          brng12 = calc_bearing(plat, plon, b.lat, b.lon);
-          s_ost = dist_to_b; s_along_rem = dist_to_b; z = 0.0; along = 0.0;
-        } else {
-          brng12 = calc_bearing(a.lat, a.lon, b.lat, b.lon);
-          [z, along] = cross_along(plat, plon, a.lat, a.lon, brng12);
-          s_along_rem = leg_len - along;
-          s_ost = (s_along_rem > 0.0 && Math.abs(z) <= 30.0) ? s_along_rem : dist_to_b;
-        }
-        const t_go = (gs_kmh >= 30.0) ? (s_ost / gs_kmh * 3600.0) : 1.0e9;
-        return { a, b, brng12, z, along, s_ost, t_go, dist_to_b, s_along_rem };
+      if (Math.abs(x - (r.ox + 44)) < 26 && Math.abs(y - (ry + 50)) < 26) {
+        let s = (x >= r.ox + 44) ? 0.02 : -0.02; if (isRight) s = -s;
+        dr[r.diff] = clamp(dr[r.diff] + s, 0, 0.63); return;
       }
-
-      function fmt_ll(v) {
-        const sg = v < 0 ? "-" : "+";
-        v = Math.abs(v);
-        let d = Math.floor(v), m = (v - d) * 60.0;
-        if (m >= 59.95) { d += 1; m = 0.0; }
-        return `${sg}${String(d).padStart(3, "0")}°${m.toFixed(1).padStart(4, "0")}'`;
+      if (Math.abs(x - (r.ox + 229)) < 26 && Math.abs(y - (ry + 50)) < 26) {
+        let s = (x >= r.ox + 229) ? 10 : -10; if (isRight) s = -s;
+        dr[r.start] = clamp(dr[r.start] + s, 450, 800); return;
       }
-
-      function fmt_hdg(v) {
-        v = ((v % 360.0) + 360.0) % 360.0;
-        let d = Math.floor(v), m = Math.floor((v - d) * 60.0 + 0.5);
-        if (m >= 60) { d += 1; m = 0; }
-        if (d >= 360) d -= 360;
-        return `${String(d).padStart(3, "0")}°${String(m).padStart(2, "0")}'`;
+      if (Math.abs(x - (r.ox + 416)) < 26 && Math.abs(y - (ry + 50)) < 26) {
+        let s = (x >= r.ox + 416) ? 0.01 : -0.01; if (isRight) s = -s;
+        dr[r.rate] = clamp(dr[r.rate] + s, 0.05, 0.50); return;
       }
+    }
 
-      function fmt_sdeg(v) {
-        const sg = v < 0 ? "-" : "+";
-        v = Math.abs(v);
-        let d = Math.floor(v), m = Math.floor((v - d) * 60.0 + 0.5);
-        if (m >= 60) { d += 1; m = 0; }
-        return `${sg}${String(d).padStart(2, "0")}°${String(m).padStart(2, "0")}'`;
-      }
+    const dcx = 115, dcy = 96, distD = Math.hypot(x - dcx, y - dcy);
+    if (distD <= 24) { ui.diff_pulled = !ui.diff_pulled; ui.diff_pulled_until = ui.diff_pulled ? performance.now() + 3000 : 0; return; }
+    if (distD <= 74) {
+      ui.diff_pulled = true; ui.diff_pulled_until = performance.now() + 3000;
+      let s = (x >= dcx) ? 0.05 : -0.05; if (isRight) s = -s;
+      const cur = (dr["il76/sard/dials/diff_crew"] + dr["il76/sard/dials/diff_cargo"]) * 0.5;
+      const nv = clamp(cur + s, 0.20, 0.63);
+      dr["il76/sard/dials/diff_crew"] = nv; dr["il76/sard/dials/diff_cargo"] = nv; return;
+    }
 
-      function fmt_coord_table(lat, lon) {
-        if (lat == null || lon == null) return "---";
-        const ns = lat >= 0 ? "N" : "S", ew = lon >= 0 ? "E" : "W";
-        const alat = Math.abs(lat), alon = Math.abs(lon);
-        const ld = Math.floor(alat), lm = (alat - ld) * 60;
-        const od = Math.floor(alon), om = (alon - od) * 60;
-        return `${ns}${String(ld).padStart(2, "0")}°${lm.toFixed(1).padStart(4, "0")}' ${ew}${String(od).padStart(3, "0")}°${om.toFixed(1).padStart(4, "0")}'`;
-      }
+    if (Math.abs(x - 320) < 70 && Math.abs(y - 114) < 70) { if (!isRight) ui.vvi_source = 1 - ui.vvi_source; return; }
+    if (x >= 604 && x <= 754 && y >= 198 && y <= 221) { if (!isRight) ui.night_crew = 1 - ui.night_crew; return; }
+    if (x >= 604 && x <= 754 && y >= 26 && y <= 49) { if (!isRight) ui.night_cargo = 1 - ui.night_cargo; return; }
 
-      function typed_str(e) {
-        if (e.kind === "route") return e.digits + "_".repeat(Math.max(0, 2 - e.digits.length));
-        const n = (e.kind === "hdg") ? 5 : 6;
-        const pad = e.digits + "_".repeat(Math.max(0, n - e.digits.length));
-        if (e.kind === "hdg") return "+" + pad.slice(0, 3) + "°" + pad.slice(3, 5) + "'";
-        return (e.sign > 0 ? "+" : "-") + pad.slice(0, 3) + "°" + pad.slice(3, 5) + "." + pad.slice(5, 6) + "'";
-      }
-
-      function compassWindHint(dirDeg) {
-        const d = ((dirDeg % 360) + 360) % 360;
-        const labels = [
-          "Пн → Пд", "ПнСх → ПдЗх", "Сх → Зх", "ПдСх → ПнЗх",
-          "Пд → Пн", "ПдЗх → ПнСх", "Зх → Сх", "ПнЗх → ПдСх"
-        ];
-        return labels[Math.round(d / 45) % 8];
-      }
-
-      // =========================================================================
-      // 5. МАРШРУТ, ППМ ТА КЛАВІАТУРА УВІ (ins_logic-v10.lua)
-      // =========================================================================
-      function sync_nvpb_if_active() {
-        if (D.sw_upr === 1) D.nvpb_wpt = S.leg_b;
-      }
-
-      function rebuild_route() {
-        const old_s = S.route_s;
-        S.route = [];
-        const s = (S.ppm[0] && S.ppm[0].lat != null && S.ppm[0].lon != null) ? 0 : 1;
-        let i = s;
-        while (S.ppm[i] && S.ppm[i].lat != null && S.ppm[i].lon != null) {
-          S.route.push(S.ppm[i]);
-          i++;
-        }
-        S.route_s = s;
-        let changed = false;
-        if (S.route.length === 0) {
-          if (S.leg_a !== 1 || S.leg_b !== 1 || S.dir.from !== null) {
-            S.leg_a = 1; S.leg_b = 1; S.dir.from = null; S.dir.prev_s_rem = null; changed = true;
-          }
-        } else {
-          if (s !== old_s) {
-            const shift = old_s - s;
-            S.leg_b = clamp(S.leg_b + shift, 1, S.route.length);
-            S.leg_a = clamp(S.leg_a + shift, 1, S.route.length);
-            S.dir.from = null; S.dir.prev_s_rem = null; changed = true;
-          }
-          if (S.leg_b > S.route.length || S.leg_b < 1) {
-            S.leg_b = S.route.length; S.leg_a = Math.max(1, S.leg_b - 1);
-            S.dir.from = null; S.dir.prev_s_rem = null; changed = true;
-          } else if (S.leg_a > S.route.length || S.leg_a < 1) {
-            S.leg_a = Math.max(1, S.leg_b - 1);
-            S.dir.from = null; S.dir.prev_s_rem = null; changed = true;
-          }
-        }
-        if (changed) {
-          S.dir.seq += 1;
-          D.leg_seq = S.dir.seq;
-        }
-      }
-
-      function ins_set_active_wpt(idx) {
-        if (!idx || S.route.length < 1) return false;
-        const b = clamp(Math.floor(idx), 1, S.route.length);
-        S.leg_b = b;
-        S.leg_a = (b > 1) ? (b - 1) : 1;
-        S.last_switch_time = S.now_t;
-        S.dir.prev_s_rem = null;
-        const fresh = S.dir.t !== null && (S.now_t - S.dir.t) >= 0.0 && (S.now_t - S.dir.t) < 1.0;
-        S.dir.from = (S.gs_now >= 40.0 && S.phase === "nav" && fresh) ? { lat: S.dir.plat, lon: S.dir.plon } : null;
-        S.direct_to = (S.dir.from !== null);
-        S.dir.seq += 1;
-        D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
-        sync_nvpb_if_active();
-        const tgt = S.route[S.leg_b - 1];
-        const nStr = String(S.route_s + S.leg_b - 1).padStart(2, "0");
-        logSASL(`[INS_DIR] ППМ -> [${nStr}] ${tgt ? tgt.id : "?"} | ${S.direct_to ? "DIRECT-TO (ОТ-ДО 0-" + (S.route_s + S.leg_b - 1) + ")" : "LEG " + (S.route_s + S.leg_a - 1) + "-" + (S.route_s + S.leg_b - 1)}`);
+    const handleG = (gx, gy, gw, gh, ck, dn) => {
+      if (x >= gx && x <= gx + gw && y >= gy && y <= gy + gh) {
+        const isOn = dr[dn] > 0.5;
+        if (isRight || (ui[ck] === 1 && y >= gy + gh - 12)) { if (!isOn) ui[ck] = 0; }
+        else if (ui[ck] === 0) ui[ck] = 1;
+        else dr[dn] = isOn ? 0 : 1;
         return true;
       }
-
-      function load_fms_points(pts, filename, resetPos = false) {
-        if (!pts || pts.length < 2) {
-          D.load_st = 2;
-          logSASL("[INS_FMS] Помилка завантаження: менше 2 точок", "ERR");
-          return;
-        }
-        D.hint_lat = pts[0].lat; D.hint_lon = pts[0].lon; D.hint_ok = 1;
-        S.ppm = {};
-        pts.forEach((p, idx) => { S.ppm[idx] = { id: p.id, lat: p.lat, lon: p.lon }; });
-        rebuild_route();
-        S.leg_a = 1; S.leg_b = Math.min(2, S.route.length);
-        S.dir.from = null; S.dir.prev_s_rem = null; S.direct_to = false;
-        S.dir.seq += 1; S.last_switch_time = S.now_t;
-        S.entry = null; S.frozen = false;
-        D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
-        D.count = Math.max(0, (S.route_s === 0) ? (S.route.length - 1) : S.route.length);
-        const tgt = S.route[S.leg_b - 1];
-        D.num = tgt ? (S.route_s + S.leg_b - 1) : 0; D.name = tgt ? tgt.id : "";
-        D.wlat = tgt ? tgt.lat : 0; D.wlon = tgt ? tgt.lon : 0;
-        D.file = filename; D.load_st = 1;
-        if (resetPos) {
-          SIM.lat = pts[0].lat; SIM.lon = pts[0].lon;
-          SIM.psi_true = 180.0; SIM.hpath = 180.0; SIM.bank_deg = 0.0;
-          SIM.track = [{ lat: SIM.lat, lon: SIM.lon }];
-        }
-        sync_nvpb_if_active();
-        logSASL(`[INS_FMS] Завантажено ${filename}: ${pts.length} точок (ППМ0 ${pts[0].id} .. ППМ ${pts.length - 1} ${pts[pts.length - 1].id})`);
-      }
-
-      function load_selected_fms(resetPos = false) {
-        const item = BUILTIN_FMS[fmsIndex];
-        if (item) load_fms_points(item.pts, item.name, resetPos);
-      }
-
-      function resetColdAndDark() {
-        fmsIndex = 0;
-        D.power = 0; D.mode_sw = 0; D.method_sw = 0; D.param_sw = 2; D.ppm_sw = 1;
-        D.auto_sw = 1; D.accel = 60; D.lamp_btn = 0; D.auto_data = 1; D.sw_upr = 0;
-        D.l_obogr = 0; D.l_gotov = 0; D.l_kv = 0; D.l_otkaz = 0; D.l_batar = 0; D.l_vnim = 0;
-        D.k_vvod = 0; D.k_izm = 0; D.k_ost = 0;
-        D.ind_top = ""; D.ind_bot = ""; D.ind_odo = "";
-        D.pg = 90; D.state = 0; D.active = 0; D.smena_lzp = 0;
-        D.cdi = 0; D.zpu = 0; D.z = 0; D.dist = 0; D.gs = 0; D.drift = 0;
-
-        S.phase = "off"; S.cur_pg = 90.0; S.was_on = false; S.off_time = null; S.fault = false;
-        S.temp_int = 5.0; S.started = false; S.ready = false; S.locked_method = 0; S.align_t = 0.0;
-        S.hdg_err0 = 0.0; S.phi0 = null; S.lam0 = null; S.snap_lat = null; S.snap_lon = null;
-        S.hdg_set = false; S.hdg_bias = 0.0; S.nav_started = false; S.drift_km = 0.0;
-        S.last_switch_time = -100.0; S.entry = null; S.frozen = false;
-        S.dir = { from: null, prev_s_rem: null, plat: null, plon: null, t: null, log_t: -100.0, log_why: null, seq: 0 };
-        S.direct_to = false;
-
-        SIM.lat = 50.3450; SIM.lon = 30.8947;
-        SIM.psi_true = 180.0; SIM.hpath = 180.0;
-        SIM.tas_kmh = 0.0; SIM.gs_kmh = 0.0; SIM.airborne = false;
-        SIM.wind_display_kmh = 0.0; SIM.wind_display_dir = 270.0;
-        SIM.amb_temp = 5.0; SIM.warp = 1;
-        SIM.ap_on = false; SIM.sw_343 = 1; SIM.horiz_on = false;
-        SIM.manual_bank_deg = 0.0; SIM.bank_deg = 0.0;
-        SIM.last_leg_seq = -1; SIM.last_use_ins = false;
-        SIM.last_dots = 0.0; SIM.smooth_dot_rate = 0.0;
-        SIM.track = [{ lat: 50.3450, lon: 30.8947 }];
-
-        load_selected_fms(true);
-        syncBenchUI();
-        logSASL("[COLD & DARK] Стоянка UKBB (50°20.7'N 030°53.7'E, Ψ=180°, TAS=0, T=+5°C). АЗС ІНС вимкнено.");
-      }
-
-      function sign_of(d) { return (d === 2 || d === 6) ? 1 : ((d === 8 || d === 4) ? -1 : null); }
-
-      function key_digit(d) {
-        if (S.phase === "off" || S.phase === "heat") return;
-        if (S.entry) {
-          if (S.entry.digits.length < S.entry.maxlen) S.entry.digits += String(d);
-          return;
-        }
-        const sg = sign_of(d);
-        if (sg === null) return;
-        const param = D.param_sw;
-        if (param === 0 && S.phase === "align" && Math.floor(S.cur_pg + 0.5) <= 80 && S.locked_method !== 3) {
-          S.entry = { kind: (d === 2 || d === 8) ? "lat" : "lon", sign: sg, digits: "", maxlen: 6, ctx: "stand" };
-        } else if (param === 1 && (S.phase === "align" || S.phase === "ready" || S.phase === "nav")) {
-          S.entry = { kind: (d === 2 || d === 8) ? "lat" : "lon", sign: sg, digits: "", maxlen: 6, ctx: "ppm" };
-        } else if (param === 2 && S.phase === "align" && S.locked_method === 2 && sg === 1) {
-          S.entry = { kind: "hdg", sign: 1, digits: "", maxlen: 5, ctx: "hdg" };
-        }
-      }
-
-      function key_vvod() {
-        if (!S.entry) return;
-        const e = S.entry;
-        if (e.kind === "lat" || e.kind === "lon") {
-          if (e.digits.length !== 6) return;
-          const degV = parseInt(e.digits.slice(0, 3), 10);
-          const mn = parseInt(e.digits.slice(3, 5), 10);
-          const tn = parseInt(e.digits.slice(5, 6), 10);
-          if (isNaN(degV) || isNaN(mn) || isNaN(tn) || mn >= 60) return;
-          const val = e.sign * (degV + (mn + tn / 10.0) / 60.0);
-          const lim = (e.kind === "lat") ? 90.0 : 180.0;
-          if (Math.abs(val) > lim) return;
-          S.entry = null;
-          if (e.ctx === "stand") {
-            if (e.kind === "lat") { S.phi0 = val; S.snap_lat = SIM.lat; }
-            else { S.lam0 = val; S.snap_lon = SIM.lon; }
-          } else {
-            const n = D.ppm_sw;
-            S.ppm[n] = S.ppm[n] || {};
-            S.ppm[n].id = "----";
-            S.ppm[n][e.kind === "lat" ? "lat" : "lon"] = val;
-            rebuild_route();
-            const idx = n - S.route_s + 1;
-            if (idx === S.leg_b || (S.dir.from === null && idx === S.leg_a)) {
-              S.dir.prev_s_rem = null;
-              S.dir.seq += 1;
-              D.leg_seq = S.dir.seq;
-            }
-            logSASL(`[INS_PPM_EDIT] Ручна підміна ${e.kind.toUpperCase()} ППМ ${n} -> id="----" (leg_seq=${S.dir.seq})`);
-          }
-        } else if (e.kind === "hdg") {
-          if (e.digits.length !== 5) return;
-          const degV = parseInt(e.digits.slice(0, 3), 10);
-          const mn = parseInt(e.digits.slice(3, 5), 10);
-          if (isNaN(degV) || isNaN(mn) || degV > 360 || mn >= 60) return;
-          S.entry = null; S.hdg_set = true; S.hdg_bias = (degV + mn / 60.0) - S.psi_now;
-        } else if (e.kind === "route") {
-          let from, to;
-          if (e.digits.length === 2) {
-            from = parseInt(e.digits.slice(0, 1), 10); to = parseInt(e.digits.slice(1, 2), 10);
-          } else if (e.digits.length === 4) {
-            from = parseInt(e.digits.slice(0, 2), 10); to = parseInt(e.digits.slice(2, 4), 10);
-          } else {
-            return;
-          }
-          if (isNaN(from) || isNaN(to)) return;
-          const ib = to - S.route_s + 1;
-          // РЛЭ 6.12.37 п. К(1)(и): «0» + номер ППМ у польоті = негайний Direct-To від поточного місця (ОТ-ДО 0-N)
-          if (from === 0 && to >= 1 && S.gs_now >= 40.0 && S.route[ib - 1]) {
-            const fresh = S.dir.t !== null && (S.now_t - S.dir.t) >= 0.0 && (S.now_t - S.dir.t) < 1.0;
-            if (fresh) {
-              S.entry = null; S.leg_b = ib; S.leg_a = (ib > 1) ? (ib - 1) : 1;
-              S.dir.prev_s_rem = null;
-              S.dir.from = { lat: S.dir.plat, lon: S.dir.plon };
-              S.direct_to = true;
-              S.dir.seq += 1; D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
-              S.last_switch_time = S.now_t;
-              sync_nvpb_if_active();
-              logSASL(`[INS_IZM] Direct-To (РЛЭ К(1)(и)): ОТ-ДО 0-${to} (${S.route[ib - 1].id})`);
-              return;
-            }
-          }
-          const ia = from - S.route_s + 1;
-          if (S.route[ia - 1] && S.route[ib - 1] && ia !== ib) {
-            S.entry = null; S.leg_a = ia; S.leg_b = ib;
-            S.dir.from = null; S.dir.prev_s_rem = null; S.direct_to = false;
-            S.dir.seq += 1; D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
-            S.last_switch_time = S.now_t;
-            sync_nvpb_if_active();
-            logSASL(`[INS_IZM] Зміна маршруту: ОТ-ДО ${from}-${to} (${S.route[ia - 1].id} -> ${S.route[ib - 1].id})`);
-          }
-        }
-      }
-
-      function key_sbros() { if (S.entry) S.entry = null; else if (S.frozen) S.frozen = false; }
-      function key_ost() {
-        if (S.phase === "off" || S.phase === "heat" || S.phase === "kv") return;
-        if (!S.frozen && !S.entry) { S.frozen = true; S.frozen_top = S.live_top; S.frozen_bot = S.live_bot; }
-      }
-      function key_izm() {
-        if (S.phase === "nav" && !S.entry) S.entry = { kind: "route", sign: 1, digits: "", maxlen: 4, ctx: "route" };
-      }
-
-      function pg_of(t, total, m) {
-        const f = Math.min(1.0, t / total);
-        if (m === 1) return (f < 0.5) ? 90.0 * (1.0 - 2.0 * f) : 60.0 * (1.0 - 2.0 * (f - 0.5));
-        return 90.0 * (1.0 - f);
-      }
-
-      function power_off(now) {
-        S.off_time = now; S.started = false; S.ready = false; S.align_t = 0.0;
-        S.nav_started = false; S.drift_km = 0.0; S.fault = false; S.entry = null; S.frozen = false;
-        S.phi0 = null; S.lam0 = null; S.snap_lat = null; S.snap_lon = null;
-        S.hdg_set = false; S.hdg_bias = 0.0;
-        S.dir.from = null; S.dir.prev_s_rem = null; S.dir.t = null; S.dir.log_t = -100.0; S.dir.log_why = null;
-      }
-
-      function power_on(now) {
-        S.temp_int = Math.min(K.T_OPER, SIM.amb_temp);
-        S.fault = false;
-        if (K.ENFORCE_5MIN && S.off_time !== null && (now - S.off_time) < K.OFF_WAIT_SEC) {
-          S.fault = true;
-          logSASL(`[INS_FAULT] Повторне ввімкнення раніше 5 хв (залишилось ${Math.ceil(K.OFF_WAIT_SEC - (now - S.off_time))} с)!`, "ERR");
-        }
-      }
-
-      function build_display(nv, mode_nav) {
-        const param = D.param_sw;
-        let top = "", bot = "";
-        if (mode_nav) {
-          if (param === 0) { top = fmt_ll(nv.plat); bot = fmt_ll(nv.plon); }
-          else if (param === 1) {
-            const p = S.ppm[D.ppm_sw];
-            top = (p && p.lat != null) ? fmt_ll(p.lat) : K.DASH;
-            bot = (p && p.lon != null) ? fmt_ll(p.lon) : K.DASH;
-          }
-          else if (param === 2) { top = fmt_hdg(nv.hdg); bot = ""; }
-          else if (param === 3) { top = String(Math.floor(nv.w + 0.5)).padStart(4, " "); bot = fmt_sdeg(nv.drift); }
-          else if (param === 4) { top = nv.leg ? fmt_hdg(nv.zpu) : K.DASH; bot = nv.leg ? fmt_hdg(nv.pu) : K.DASH; }
-          else if (param === 5) {
-            top = nv.leg ? String(Math.floor(nv.s + 0.5)).padStart(5, " ") : K.DASH;
-            bot = nv.leg ? Math.min(400.0, nv.t / 60.0).toFixed(1).padStart(6, " ") : K.DASH;
-          }
-          else if (param === 6) {
-            top = nv.leg ? String(Math.floor(nv.s + 0.5)).padStart(5, " ") : K.DASH;
-            bot = nv.leg ? ((nv.z >= 0 ? "+" : "") + nv.z.toFixed(1)).padStart(7, " ") : K.DASH;
-          }
-          else if (param === 7) {
-            top = String(Math.floor(nv.u + 0.5)).padStart(4, " ");
-            bot = (nv.u >= 40.0) ? `${String(Math.floor(nv.delta + 0.5) % 360).padStart(3, "0")}°` : "";
-          }
-          else if (param === 8) {
-            const vn = Math.floor(nv.vn + 0.5), ve = Math.floor(nv.ve + 0.5);
-            top = ((vn >= 0 ? "+" : "") + vn).padStart(5, " ");
-            bot = ((ve >= 0 ? "+" : "") + ve).padStart(5, " ");
-          }
-          else if (param === 9) { top = K.DASH; bot = K.DASH; }
-        } else {
-          if (param === 0) { top = S.phi0 != null ? fmt_ll(S.phi0) : K.DASH; bot = S.lam0 != null ? fmt_ll(S.lam0) : K.DASH; }
-          else if (param === 1) {
-            const p = S.ppm[D.ppm_sw];
-            top = (p && p.lat != null) ? fmt_ll(p.lat) : K.DASH;
-            bot = (p && p.lon != null) ? fmt_ll(p.lon) : K.DASH;
-          }
-          else if (param === 2) {
-            const pg = Math.floor(S.cur_pg + 0.5);
-            top = (S.locked_method === 2) ? (S.hdg_set ? fmt_hdg(S.psi_now + S.hdg_bias) : K.DASH) : fmt_hdg(S.psi_now + S.hdg_err0 * (S.cur_pg / 90.0));
-            bot = String(pg).padStart(3, " ");
-          }
-          else { top = K.DASH; bot = K.DASH; }
-        }
-        return [top, bot];
-      }
-
-      // =========================================================================
-      // 6. ГОЛОВНИЙ ЦИКЛ: ЧИСТА КІНЕМАТИКА БЕЗ ВІТРУ + САУ + ins_logic-v10.lua
-      // =========================================================================
-      function stepSimulation(dtReal) {
-        const dt = dtReal * SIM.warp;
-        SIM.sim_time += dt;
-        const now = SIM.sim_time;
-        S.now_t = now;
-        const dt_eff = dtReal * Math.max(1, D.accel);
-
-        SIM.airborne = SIM.tas_kmh >= 40.0;
-
-        // 1. Нульовий вплив вітру на політ: літак летить строго по істинному курсу (hpath = psi_true, gs = tas)
-        SIM.gs_kmh = SIM.airborne ? SIM.tas_kmh : 0.0;
-        SIM.hpath = SIM.psi_true;
-
-        // 2. Боковий канал САУ (override-v4.lua):
-        // Z > 0 => ліворуч від ЛЗП => cdi > 0 => перехоплення ПРАВОРУЧ (+angle) => Z -> 0.0 км
-        const use_ins = (D.sw_upr === 1) && (D.active === 1);
-        const sau_nav = SIM.ap_on && SIM.sw_343 === 2 && SIM.horiz_on && use_ins;
-
-        if (SIM.last_leg_seq !== D.leg_seq || SIM.last_use_ins !== use_ins) {
-          SIM.last_dots = D.cdi;
-          SIM.smooth_dot_rate = 0.0;
-          SIM.last_leg_seq = D.leg_seq;
-          SIM.last_use_ins = use_ins;
-        }
-
-        let cmd_bank = SIM.manual_bank_deg;
-        if (sau_nav && SIM.airborne) {
-          const dots = D.cdi; // clamp(z * 0.25, -2.5, 2.5)
-          const dot_rate = (dt > 0.001) ? (dots - SIM.last_dots) / dt : 0.0;
-          SIM.last_dots = dots;
-          SIM.smooth_dot_rate = SIM.smooth_dot_rate * 0.85 + dot_rate * 0.15;
-
-          // Позитивний знак (+): Z > 0 (ліворуч) -> target_hdg > zpu (поворот праворуч на ЛЗП)
-          const intercept_deg = clamp(dots * 18.0 + SIM.smooth_dot_rate * 65.0, -35.0, 35.0);
-          const target_hdg = (D.zpu + intercept_deg + 360.0) % 360.0;
-          const d_psi = norm180(target_hdg - SIM.psi_true);
-          cmd_bank = clamp(d_psi * 1.15, -25.0, 25.0);
-        } else if (SIM.ap_on && SIM.sw_343 === 1) {
-          // Режим КУРС (стабілізація поточного курсу / крену 0)
-          cmd_bank = 0.0;
-        }
-
-        if (dt > 0 && SIM.airborne) {
-          const bdiff = cmd_bank - SIM.bank_deg;
-          SIM.bank_deg += clamp(bdiff * Math.min(1.0, dt * 3.5), -15.0 * dt, 15.0 * dt);
-          const gs_ms = Math.max(40.0, SIM.gs_kmh / 3.6);
-          const turn_rate = (9.81 * Math.tan(rad(SIM.bank_deg)) / gs_ms) * (180.0 / Math.PI);
-          SIM.psi_true = (SIM.psi_true + turn_rate * dt + 360.0) % 360.0;
-          SIM.hpath = SIM.psi_true;
-
-          const dist_km = (SIM.gs_kmh / 3600.0) * dt;
-          SIM.lat += (dist_km * Math.cos(rad(SIM.psi_true))) / 111.132;
-          SIM.lon += (dist_km * Math.sin(rad(SIM.psi_true))) / (111.132 * Math.max(0.1, Math.cos(rad(SIM.lat))));
-
-          const lastPt = SIM.track[SIM.track.length - 1];
-          if (!lastPt || calc_distance(lastPt.lat, lastPt.lon, SIM.lat, SIM.lon) >= 1.5) {
-            if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
-          }
-        } else {
-          SIM.bank_deg = 0.0;
-        }
-
-        // 3. Логіка ІНС (ins_logic-v10.lua)
-        const mode = D.mode_sw;
-        const powered = (D.power === 1) && mode >= 1;
-        const tlat = SIM.lat, tlon = SIM.lon, psi = SIM.psi_true, hp = SIM.hpath;
-        const gs_kmh = SIM.gs_kmh;
-        S.psi_now = psi; S.gs_now = gs_kmh;
-
-        if (!powered) {
-          if (S.was_on) power_off(now);
-          S.was_on = false; S.phase = "off";
-          D.state = 0; D.l_obogr = 0; D.l_gotov = 0; D.l_kv = 0; D.l_otkaz = 0; D.l_batar = 0;
-          D.l_vnim = 0; D.k_vvod = 0; D.k_izm = 0; D.k_ost = 0;
-          D.ind_top = ""; D.ind_bot = ""; D.ind_odo = "";
-          D.active = 0; D.smena_lzp = 0; D.cdi = 0; D.zpu = 0; D.z = 0; D.dist = 0; D.gs = 0; D.drift = 0;
-          D.count = Math.max(0, (S.route_s === 0) ? (S.route.length - 1) : S.route.length);
-          D.leg_a = S.leg_a; D.leg_b = S.leg_b; S.direct_to = false;
-          const tgt = S.route[S.leg_b - 1];
-          D.num = tgt ? (S.route_s + S.leg_b - 1) : 0; D.name = tgt ? tgt.id : "";
-          D.wlat = tgt ? tgt.lat : 0; D.wlon = tgt ? tgt.lon : 0;
-          return;
-        }
-
-        if (!S.was_on) {
-          power_on(now);
-          if (D.auto_data === 1 && S.route.length === 0) load_selected_fms(false);
-        }
-        S.was_on = true;
-
-        if (S.temp_int < K.T_OPER) S.temp_int = Math.min(K.T_OPER, S.temp_int + K.HEAT_RATE * dt_eff);
-        const heating = S.temp_int < K.T_OPER;
-
-        if (!S.started && mode >= 2 && !heating && !S.fault) {
-          S.started = true; S.ready = false; S.align_t = 0.0;
-          S.locked_method = clamp(D.method_sw, 0, 3);
-          S.hdg_err0 = (Math.random() * 2.0 - 1.0) * 20.0;
-          logSASL(`[INS_ALIGN] Прогрів завершено (+20°C). Старт виставки (${["ОДИН ГИР", "ДВ ГИР", "ЗК", "КВ"][S.locked_method]}).`);
-        }
-
-        if (S.started && !S.ready) {
-          const total = K.TOTAL_SEC[S.locked_method] || K.TOTAL_SEC[0];
-          if (D.auto_data === 1 && S.locked_method !== 3 && (S.phi0 === null || S.lam0 === null) && Math.floor(S.cur_pg + 0.5) <= 80) {
-            const r01 = v => { const a = Math.floor(Math.abs(v) * 600.0 + 0.5) / 600.0; return v < 0 ? -a : a; };
-            if (S.phi0 === null) { S.phi0 = r01(tlat); S.snap_lat = tlat; }
-            if (S.lam0 === null) { S.lam0 = r01(tlon); S.snap_lon = tlon; }
-          }
-          const coords_ok = (S.phi0 !== null && S.lam0 !== null);
-          let limit = total;
-          if (S.locked_method !== 3 && !coords_ok) limit = total * ((S.locked_method === 1) ? (1.0 / 9.0) : (2.0 / 9.0));
-          if (S.align_t < limit) S.align_t = Math.min(limit, S.align_t + dt_eff);
-          S.cur_pg = pg_of(S.align_t, total, S.locked_method);
-          if (S.align_t >= total && (S.locked_method === 3 || coords_ok) && (S.locked_method !== 2 || S.hdg_set)) {
-            S.ready = true;
-            logSASL("[INS_ALIGN] Виставка завершена (ПГ=0, ГОТОВ). Перемкніть ПУ-36 у НАВИГ.");
-          }
-        } else if (S.ready) {
-          S.cur_pg = 0.0;
-        } else {
-          S.cur_pg = 90.0;
-        }
-
-        if (!S.started) S.phase = "heat";
-        else if (!S.ready) S.phase = "align";
-        else if (mode === 3) S.phase = (S.locked_method === 3) ? "kv" : "nav";
-        else S.phase = "ready";
-
-        let nv = null, active_ok = false, vn_lamp = 0, smena = 0;
-        const blink = (Math.floor(now * 2.0) % 2 === 0);
-
-        if (S.phase === "nav") {
-          if (!S.nav_started) {
-            S.nav_started = true; S.drift_dir = Math.random() * 2.0 * Math.PI; S.last_switch_time = -100.0;
-          }
-          S.drift_km += K.DRIFT_KMH * dt / 3600.0;
-          const elat = (S.phi0 ?? tlat) - (S.snap_lat ?? tlat);
-          const elon = (S.lam0 ?? tlon) - (S.snap_lon ?? tlon);
-          const dlat = S.drift_km * Math.cos(S.drift_dir) / 111.19;
-          const dlon = S.drift_km * Math.sin(S.drift_dir) / (111.19 * Math.max(0.05, Math.cos(rad(tlat))));
-          const plat = tlat + elat + dlat, plon = tlon + elon + dlon;
-          S.dir.plat = plat; S.dir.plon = plon; S.dir.t = now;
-
-          // U/δ береться виключно з дисплейних повзунків (без впливу на рух літака)
-          const uDisp = (gs_kmh >= 30.0) ? SIM.wind_display_kmh : 0.0;
-          const deltaDisp = SIM.wind_display_dir % 360.0;
-
-          nv = {
-            plat, plon, w: gs_kmh,
-            drift: 0.0, // нульовий кут зносу (вітер відключено від фізики)
-            hdg: psi + S.hdg_bias,
-            u: uDisp, delta: deltaDisp,
-            vn: gs_kmh * Math.cos(rad(hp)),
-            ve: gs_kmh * Math.sin(rad(hp)),
-            leg: false
-          };
-
-          if (S.route.length >= 2 && S.route[S.leg_a - 1] && S.route[S.leg_b - 1]) {
-            let lg = calc_leg(plat, plon, gs_kmh);
-            let has_next = (S.route[S.leg_b] != null);
-            const auto = (D.auto_sw === 1);
-            const base_ok = has_next && auto && (gs_kmh >= 40.0) && ((now - S.last_switch_time) > 2.0);
-
-            const normal_switch = (lg.dist_to_b <= 18.0) && (Math.abs(lg.z) <= 18.0) && (lg.s_along_rem >= -5.0)
-                                  && (lg.t_go <= K.T_VNIM_OFF || lg.s_along_rem <= K.SWITCH_KM_MIN);
-            const abeam_crossed = (S.dir.prev_s_rem !== null && S.dir.prev_s_rem > 0.0 && lg.s_along_rem <= 0.0) && (lg.dist_to_b <= 50.0);
-            const fallback_switch = (lg.dist_to_b <= K.SWITCH_KM_MIN) || abeam_crossed;
-
-            if (base_ok && (normal_switch || fallback_switch)) {
-              const reason = normal_switch ? "normal" : ((lg.dist_to_b <= K.SWITCH_KM_MIN) ? "dist" : "abeam");
-              const was_dir = (S.dir.from !== null);
-              const old_a = S.leg_a, old_b = S.leg_b, old_id = lg.b.id;
-              S.leg_a = S.leg_b; S.leg_b = S.leg_b + 1;
-              S.dir.from = null; S.dir.prev_s_rem = null; S.dir.log_why = null;
-              S.dir.seq += 1; D.leg_seq = S.dir.seq; S.last_switch_time = now;
-              sync_nvpb_if_active();
-              const next_id = S.route[S.leg_b - 1] ? S.route[S.leg_b - 1].id : "?";
-              logSASL(`[INS_SWITCH] ${reason} (${was_dir ? "DIR" : "LEG"}): ${old_a}->${old_b} (${old_id}) => ${S.leg_a}->${S.leg_b} (${next_id}) | dist=${lg.dist_to_b.toFixed(2)}km z=${lg.z >= 0 ? "+" : ""}${lg.z.toFixed(2)}km t_go=${lg.t_go.toFixed(1)}s`);
-              lg = calc_leg(plat, plon, gs_kmh);
-              has_next = (S.route[S.leg_b] != null);
-            } else if (has_next && !base_ok && (normal_switch || fallback_switch || lg.dist_to_b <= 20.0)) {
-              const why = !auto ? "manual_mode(auto_sw=0)" : (gs_kmh < 40.0 ? `low_gs(${gs_kmh.toFixed(0)})` : "cooldown");
-              if (why !== S.dir.log_why || (now - S.dir.log_t) >= 5.0) {
-                S.dir.log_why = why; S.dir.log_t = now;
-                logSASL(`[INS_SWITCH_BLOCK] ${why} | leg=${S.leg_a}->${S.leg_b} (${lg.b.id}) dist=${lg.dist_to_b.toFixed(2)}km`, "WARN");
-              }
-            }
-            S.dir.prev_s_rem = lg.s_along_rem;
-
-            let vn_steady = false;
-            const near_wpt = (lg.dist_to_b <= 35.0) && (Math.abs(lg.z) <= 25.0) && (lg.s_along_rem >= -5.0);
-            if (has_next && near_wpt && lg.t_go <= K.T_VNIM_ON && lg.t_go > K.T_VNIM_OFF) { vn_lamp = 1; vn_steady = true; }
-            else if (has_next && near_wpt && !auto && lg.t_go <= K.T_VNIM_OFF) { vn_lamp = blink ? 1 : 0; }
-            if (vn_steady || (now - S.last_switch_time) <= K.SMENA_HOLD_SEC) smena = 1;
-
-            const cur_zks = calc_orthodromic_track(lg.a.lat, lg.brng12, lg.along);
-            nv.leg = true; nv.zpu = lg.brng12;
-            nv.pu = ((hp - cur_zks + lg.brng12) % 360.0 + 360.0) % 360.0;
-            nv.s = Math.max(0.0, lg.s_ost); nv.t = Math.max(0.0, lg.t_go); nv.z = lg.z;
-
-            D.active = 1; D.cdi = clamp(lg.z * 0.25, -2.5, 2.5);
-            D.zpu = cur_zks; D.z = lg.z; D.dist = Math.max(0.0, lg.s_ost);
-            D.num = S.route_s + S.leg_b - 1; D.name = lg.b.id || "";
-            D.wlat = lg.b.lat; D.wlon = lg.b.lon;
-            active_ok = true;
-          }
-        } else {
-          S.dir.from = null; S.dir.prev_s_rem = null; S.dir.t = null; S.dir.log_why = null;
-        }
-
-        if (!active_ok) {
-          S.dir.prev_s_rem = null;
-          D.active = 0; D.cdi = 0; D.zpu = 0; D.z = 0; D.dist = 0;
-          const tgt = S.route[S.leg_b - 1];
-          D.num = tgt ? (S.route_s + S.leg_b - 1) : 0; D.name = tgt ? tgt.id : "";
-          D.wlat = tgt ? tgt.lat : 0; D.wlon = tgt ? tgt.lon : 0;
-        }
-
-        D.smena_lzp = smena; D.l_vnim = vn_lamp;
-        D.gs = (S.phase === "nav") ? gs_kmh : 0.0;
-        D.drift = nv ? nv.drift : 0.0;
-        D.count = Math.max(0, (S.route_s === 0) ? (S.route.length - 1) : S.route.length);
-        D.leg_a = S.leg_a; D.leg_b = S.leg_b;
-        S.direct_to = (S.dir.from !== null);
-
-        const test = (D.lamp_btn === 1);
-        D.l_obogr = (heating || test) ? 1 : 0;
-        D.l_gotov = (S.phase === "ready" || test) ? 1 : 0;
-        D.l_kv    = ((S.started && S.locked_method === 3) || test) ? 1 : 0;
-        D.l_otkaz = (S.fault || test) ? 1 : 0;
-        D.l_batar = test ? 1 : 0;
-        D.state = S.phase === "heat" ? 1 : S.phase === "align" ? 2 : S.phase === "ready" ? 3 : S.phase === "nav" ? 4 : 5;
-        D.pg = Math.floor(S.cur_pg + 0.5);
-
-        let top = "", bot = "";
-        if (S.phase === "nav") [top, bot] = build_display(nv, true);
-        else if (S.phase === "align" || S.phase === "ready") [top, bot] = build_display(null, false);
-        S.live_top = top; S.live_bot = bot;
-
-        if (S.entry) {
-          const s = typed_str(S.entry);
-          if (S.entry.kind === "lon") bot = s; else top = s;
-        } else if (S.frozen) {
-          top = S.frozen_top; bot = S.frozen_bot;
-        }
-        D.ind_top = top; D.ind_bot = bot;
-
-        let odo = "";
-        if (S.phase === "nav" && nv && nv.leg && !S.entry) {
-          odo = (S.dir.from !== null) ? `0-${S.route_s + S.leg_b - 1}` : `${S.route_s + S.leg_a - 1}-${S.route_s + S.leg_b - 1}`;
-        }
-        D.ind_odo = odo;
-        D.k_vvod = S.entry ? 1 : 0;
-        D.k_izm  = (S.entry && S.entry.kind === "route") ? 1 : 0;
-        D.k_ost  = S.frozen ? 1 : 0;
-      }
-
-      // =========================================================================
-      // 7. 1:1 2D-ПАНЕЛЬ SASL 3 НА CANVAS (1140x620, ins_menu-v7.lua)
-      // =========================================================================
-      const BASE_W = 1140, BASE_H = 620;
-      const saslCanvas = document.getElementById("sasl-canvas");
-      const ctx = saslCanvas.getContext("2d");
-
-      const C_BG     = "#1c1c21";
-      const C_TXT    = "#ebebeb";
-      const C_MUTED  = "#8c8c94";
-      const C_OFF    = "#424247";
-      const C_BTN    = "#52525c";
-      const C_ON     = "#33a640";
-      const C_TITLE  = "#ffd133";
-      const C_DISP   = "#051a08";
-      const C_DTXT   = "#59ff59";
-      const C_DARK   = "#29292e";
-      const C_CYAN   = "#4dd9ff";
-      const C_BORDER = "#4d4d59";
-
-      const zones = [];
-      const addZ = (x, y, w, h, label, colfn, down, up, size = 13) => zones.push({ x, y, w, h, label, colfn, down, up, size });
-      const sel = (key, v) => () => (D[key] === v) ? C_ON : C_OFF;
-
-      ["ОТКЛ", "ОБОГР", "ВЫСТ", "НАВИГ"].forEach((lbl, i) => addZ(15 + i * 78, 462, 74, 28, lbl, sel("mode_sw", i), () => {
-        D.mode_sw = i;
-        if (i >= 1 && D.power === 0) logSASL("[INS_PWR] АЗС/ВГ-3Б вимкнено (power=0) — увімкніть «⚡ АЗС Живлення»", "WARN");
-      }));
-      ["ОДИН ГИР", "ДВ ГИР", "ЗК", "КВ"].forEach((lbl, i) => addZ(15 + i * 78, 404, 74, 28, lbl, sel("method_sw", i), () => { D.method_sw = i; }));
-
-      addZ(15, 368, 150, 28, "КОНТР ЛАМП", () => D.lamp_btn === 1 ? C_ON : C_BTN, () => {
-        D.lamp_btn = 1;
-        if (D.power === 0 || D.mode_sw === 0) logSASL("[PU-36] КОНТР ЛАМП не працює без живлення або в ОТКЛ (РЛЭ 6.12.37 п.Д.3)", "WARN");
-      }, () => { D.lamp_btn = 0; });
-
-      [1, 10, 60, 600].forEach((v, i) => addZ(15 + i * 78, 312, 74, 28, "x" + v, sel("accel", v), () => { D.accel = v; }));
-      addZ(15, 276, 225, 28, "DEBUG: миттєва виставка", () => C_BTN, () => {
-        D.power = 1;
-        if (D.mode_sw < 2) D.mode_sw = 2;
-        S.temp_int = K.T_OPER;
-        if (!S.started) { S.locked_method = clamp(D.method_sw, 0, 3); S.started = true; S.hdg_err0 = 0; }
-        S.phi0 = SIM.lat; S.lam0 = SIM.lon; S.snap_lat = SIM.lat; S.snap_lon = SIM.lon;
-        S.hdg_set = true; S.hdg_bias = 0; S.align_t = K.TOTAL_SEC[S.locked_method] || K.TOTAL_SEC[0];
-        S.ready = true; S.fault = false;
-        syncBenchUI();
-        logSASL("[INS_DEBUG] Живлення увімкнено, миттєва виставка виконана (ПГ=0, ГОТОВ).");
-      }, null, 12);
-      addZ(245, 276, 82, 28, () => D.auto_data === 1 ? "АВТО:ТАК" : "АВТО:НІ", () => D.auto_data === 1 ? C_ON : C_OFF, () => { D.auto_data = D.auto_data === 1 ? 0 : 1; }, null, 12);
-      addZ(15, 15, 150, 28, "ІНС ФМС (Reload)", () => "#4073a6", () => { list_scroll = 0; load_selected_fms(false); }, null, 12);
-      addZ(175, 15, 152, 28, "СБРОС ОТКАЗА", () => C_BTN, () => {
-        const wait_inhibit = K.ENFORCE_5MIN && S.off_time !== null && (S.now_t - S.off_time) < K.OFF_WAIT_SEC;
-        if (S.gs_now < 30.0 && !wait_inhibit) { S.fault = false; logSASL("[INS] СБРОС ОТКАЗА виконано."); }
-        else logSASL("[INS] СБРОС ОТКАЗА заблоковано (у польоті або не минуло 5 хв).", "WARN");
-      }, null, 12);
-
-      ["φ/λ", "ППМ", "ИК/ПГ", "W/УС", "ЗПУ/ПУ", "S/T", "S/Z", "U/δ", "VN/VE", "ΔS/ΔZ"].forEach((lbl, i) => {
-        const col = i % 5, row = Math.floor(i / 5);
-        addZ(350 + col * 67, 335 - row * 33, 63, 28, lbl, sel("param_sw", i), () => { D.param_sw = i; }, null, 12);
-      });
-      addZ(350, 265, 36, 28, "-", () => C_BTN, () => { D.ppm_sw = Math.max(0, D.ppm_sw - 1); });
-      addZ(474, 265, 36, 28, "+", () => C_BTN, () => { D.ppm_sw = Math.min(99, D.ppm_sw + 1); });
-      addZ(520, 265, 160, 28, () => D.auto_sw === 1 ? "АВТОМАТ" : "РУЧНОЙ", () => D.auto_sw === 1 ? C_ON : "#bf731a", () => { D.auto_sw = D.auto_sw === 1 ? 0 : 1; });
-
-      [[1, 2, 3], [4, 5, 6], [7, 8, 9], [null, 0, null]].forEach((row, r) => row.forEach((d, c) => {
-        const hint = { 2: "2 N", 4: "4 W", 6: "6 E", 8: "8 S" };
-        if (d !== null) addZ(350 + c * 60, 215 - r * 40, 56, 34, hint[d] || String(d), () => C_BTN, () => key_digit(d), null, 14);
-      }));
-      addZ(535, 215, 145, 34, "ВВОД", () => D.k_vvod === 1 ? "#e6b31a" : C_BTN, key_vvod);
-      addZ(535, 175, 145, 34, "СБРОС", () => C_BTN, key_sbros);
-      addZ(535, 135, 145, 34, "ОСТ ИНДИКАЦИИ", () => D.k_ost === 1 ? "#e6b31a" : C_BTN, key_ost, null, 12);
-      addZ(535, 95, 145, 34, "ИЗМ МАРШРУТА", () => D.k_izm === 1 ? "#e6b31a" : C_BTN, key_izm, null, 12);
-
-      const cy = y => BASE_H - y;
-      const drawRect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, BASE_H - y - h, w, h); };
-      const drawFrame = (x, y, w, h, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, BASE_H - y - h + 0.5, w - 1, h - 1); };
-      const drawLine = (x1, y1, x2, y2, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, cy(y1)); ctx.lineTo(x2, cy(y2)); ctx.stroke(); };
-      const drawText = (x, y, text, size = 13, color = C_TXT, align = "left") => {
-        ctx.fillStyle = color; ctx.font = `${size}px 'Ubuntu Mono', Consolas, monospace`;
-        ctx.textAlign = align; ctx.textBaseline = "alphabetic";
-        ctx.fillText(String(text), x, cy(y));
-      };
-      const drawButton = (x, y, w, h, text, col, tcol = C_TXT, fsize = 13) => {
-        drawRect(x, y, w, h, col); drawFrame(x, y, w, h, "rgba(0,0,0,0.8)");
-        drawText(x + w / 2, y + h / 2 - 4, text, fsize, tcol, "center");
-      };
-      const drawLamp = (x, y, w, label, on, col) => {
-        drawRect(x, y, w, 26, on ? col : C_DARK); drawFrame(x, y, w, 26, "rgba(0,0,0,0.8)");
-        drawText(x + w / 2, y + 8, label, 12, on ? "#000" : "#808080", "center");
-      };
-
-      const stateNames = ["ВИКЛ", "ПРОГРІВ (ОБОГР)", "ВИСТАВКА", "ГОТОВ", "НАВІГАЦІЯ", "КУРСОВЕРТИКАЛЬ"];
-      const loadNames  = ["", "маршрут завантажено", "ПОМИЛКА: нема файлу", "ІНС вимкнена: записано підказку"];
-
-      function applyCanvasScale() {
-        saslCanvas.style.width = Math.floor(BASE_W * ui_scale) + "px";
-        saslCanvas.style.height = Math.floor(BASE_H * ui_scale) + "px";
-      }
-
-      function renderPanel() {
-        drawRect(0, 0, BASE_W, BASE_H, C_BG);
-        drawRect(0, BASE_H - 40, BASE_W, 40, "#292933");
-        drawLine(0, BASE_H - 40, BASE_W, BASE_H - 40, C_BORDER);
-        drawText(15, BASE_H - 26, "ІНС І-11-76  (ПУ-36 / УВІ / МАРШРУТ)", 16, C_TITLE);
-
-        drawButton(430, BASE_H - 33, 50, 25, "ISHR", "#405973", C_TXT, 12);
-        drawButton(485, BASE_H - 33, 45, 25, "UVK",  "#405973", C_TXT, 12);
-        drawButton(535, BASE_H - 33, 85, 25, D.sw_upr === 1 ? "УПР: ІНС" : "УПР: УВК", D.sw_upr === 1 ? C_ON : "#996626", C_TXT, 12);
-
-        drawText(865, BASE_H - 26, "SCALE UI:", 13, C_MUTED);
-        drawButton(930, BASE_H - 33, 26, 25, "-", C_BORDER, C_TXT, 14);
-        drawButton(960, BASE_H - 33, 26, 25, "+", C_BORDER, C_TXT, 14);
-        drawButton(992, BASE_H - 33, 45, 25, "POP", C_BORDER, C_TXT, 12);
-
-        drawRect(BASE_W - 38, BASE_H - 33, 28, 25, "rgba(204,51,51,0.85)");
-        drawFrame(BASE_W - 38, BASE_H - 33, 28, 25, "rgba(0,0,0,0.8)");
-        drawLine(BASE_W - 32, BASE_H - 27, BASE_W - 16, BASE_H - 13, "#fff");
-        drawLine(BASE_W - 32, BASE_H - 13, BASE_W - 16, BASE_H - 27, "#fff");
-
-        drawLine(340, 0, 340, BASE_H - 40, C_BORDER);
-        drawLine(695, 0, 695, BASE_H - 40, C_BORDER);
-
-        // КОЛОНКА 1: ПУ-36
-        drawText(15, BASE_H - 65, "ПУ-36 (ПУЛЬТ УПРАВЛІННЯ)", 15, C_TITLE);
-        drawLamp(15,  520, 58, "ОБОГР", D.l_obogr === 1, "#ffbf1a");
-        drawLamp(77,  520, 58, "ГОТОВ", D.l_gotov === 1, "#33e64d");
-        drawLamp(139, 520, 58, "КВ",    D.l_kv === 1,    "#ffbf1a");
-        drawLamp(201, 520, 58, "ОТКАЗ", D.l_otkaz === 1, "#ff3333");
-        drawLamp(263, 520, 58, "БАТАР", D.l_batar === 1, "#ffbf1a");
-
-        drawText(15, 494, "РЕЖИМ РОБОТИ", 11, C_MUTED);
-        drawText(15, 436, "МЕТОД ВИСТАВКИ", 11, C_MUTED);
-        drawText(15, 344, "ПРИСКОРЕННЯ ПРОГРІВУ/ВИСТАВКИ", 11, C_MUTED);
-
-        const st_y = 52, st_h = 215;
-        drawRect(15, st_y, 312, st_h, "rgba(15,18,20,0.95)");
-        drawFrame(15, st_y, 312, st_h, C_BORDER);
-        drawText(25, st_y + st_h - 20, "СТАТУС СИСТЕМИ ІНС:", 12, C_CYAN);
-        const stTxt = (D.power === 0) ? "ВИКЛ (немає живлення)" : (stateNames[D.state] || "?");
-        drawText(25, st_y + st_h - 42, "Стан: " + stTxt, 12, (D.power === 0) ? "#f87171" : C_TXT);
-        drawText(260, st_y + st_h - 42, `ПГ=${D.pg}`, 13, C_TXT);
-        drawText(25, st_y + st_h - 64, "Літак: " + fmt_ll(SIM.lat) + " " + fmt_ll(SIM.lon), 12, "#cccccc");
-        if (D.hint_ok === 1) {
-          drawText(25, st_y + st_h - 86, "ППМ0 з FMS (підказка φ0/λ0):", 11, C_MUTED);
-          drawText(25, st_y + st_h - 105, fmt_ll(D.hint_lat) + "  " + fmt_ll(D.hint_lon), 13, "#ffe666");
-        } else {
-          drawText(25, st_y + st_h - 86, "Підказка φ0/λ0: натисніть «ІНС ФМС»", 11, C_MUTED);
-        }
-        drawText(25, st_y + st_h - 130, `ППМ у пам'яті ІНС: ${D.count}`, 13, C_TXT);
-        drawText(25, st_y + st_h - 150, loadNames[D.load_st] || "", 11, "#bfbfbf");
-        if (D.active === 1) {
-          const dir_tag = S.direct_to ? " [DIR]" : "";
-          drawText(25, st_y + st_h - 176, `→ ЦІЛЬ: ППМ ${D.num} (${D.name})${dir_tag}`, 13, C_DTXT);
-          drawText(25, st_y + st_h - 198, `S=${Math.round(D.dist)} км  ЗПУ=${String(Math.round(D.zpu) % 360).padStart(3, "0")}°  Z=${D.z >= 0 ? "+" : ""}${D.z.toFixed(1)} км`, 12, C_DTXT);
-        } else if (D.count > 0) {
-          drawText(25, st_y + st_h - 176, `→ ЦІЛЬ (план): ППМ ${D.num} (${D.name})`, 13, "#ffe04d");
-          drawText(25, st_y + st_h - 198, "Ведення по ЛЗП очікує режим НАВИГ", 12, C_MUTED);
-        } else {
-          drawText(25, st_y + st_h - 176, "Ведення по ЛЗП неактивне", 12, C_MUTED);
-        }
-
-        // КОЛОНКА 2: УВІ
-        drawText(350, BASE_H - 65, "УВІ (ІНДИКАЦІЯ ТА ВВІД)", 15, C_TITLE);
-        drawRect(350, 495, 330, 48, C_DISP); drawFrame(350, 495, 330, 48, "rgba(0,0,0,0.9)");
-        drawText(360, 510, D.ind_top, 24, C_DTXT);
-        drawRect(350, 438, 330, 48, C_DISP); drawFrame(350, 438, 330, 48, "rgba(0,0,0,0.9)");
-        drawText(360, 453, D.ind_bot, 24, C_DTXT);
-
-        drawRect(350, 395, 100, 30, C_DISP); drawFrame(350, 395, 100, 30, "rgba(0,0,0,0.9)");
-        drawText(358, 405, "ОТ-ДО " + D.ind_odo, 13, C_DTXT);
-        drawLamp(458, 395, 120, "ВНИМАНИЕ", D.l_vnim === 1, "#ffb31a");
-        drawLamp(585, 395, 95, "СМЕНА ЛЗП", D.smena_lzp === 1, "#33f24d");
-
-        drawText(350, 368, "ПАРАМЕТРИ ІНДИКАЦІЇ", 11, C_MUTED);
-        drawRect(390, 265, 80, 28, C_DARK); drawFrame(390, 265, 80, 28, "rgba(0,0,0,0.8)");
-        drawText(430, 274, "ППМ " + D.ppm_sw, 14, C_TXT, "center");
-
-        drawRect(350, 15, 330, 36, "rgba(15,18,20,0.95)"); drawFrame(350, 15, 330, 36, C_BORDER);
-        if (D.sw_upr === 1) {
-          if (D.active === 1 && SIM.ap_on && SIM.sw_343 === 2 && SIM.horiz_on) {
-            drawText(358, 28, "САУ: ВЕДЕННЯ ВІД ІНС АКТИВНЕ", 13, C_DTXT);
-          } else {
-            const miss = [];
-            if (D.active !== 1) miss.push("НАВИГ");
-            if (!SIM.ap_on) miss.push("АП");
-            if (SIM.sw_343 !== 2) miss.push("343=2");
-            if (!SIM.horiz_on) miss.push("ГОРИЗОНТ");
-            drawText(358, 28, "САУ очікує: " + miss.join(", "), 11, "#ffbf40");
-          }
-        } else {
-          drawText(358, 28, "САУ підключено до УВК (НВ-ПБ)", 12, C_MUTED);
-        }
-
-        zones.forEach(z => {
-          const col = z.colfn ? z.colfn() : C_BTN;
-          const lbl = typeof z.label === "function" ? z.label() : z.label;
-          drawButton(z.x, z.y, z.w, z.h, lbl, col, C_TXT, z.size);
-        });
-
-        // КОЛОНКА 3: ФЛАЙТ-ПЛАН / МАРШРУТ ІНС
-        drawText(705, BASE_H - 65, "ФЛАЙТ-ПЛАН / МАРШРУТ ІНС", 15, C_TITLE);
-        let fms_text = `(${fmsIndex + 1}/${BUILTIN_FMS.length}) ${BUILTIN_FMS[fmsIndex].name}`;
-        if (fms_text.length > 28) fms_text = fms_text.slice(0, 26) + "..";
-        drawButton(705, 510, 24, 24, "<", "#40404d", C_TXT, 13);
-        drawText(735, 517, fms_text, 13, C_TXT);
-        drawButton(965, 510, 24, 24, ">", "#40404d", C_TXT, 13);
-        drawButton(998, 510, 127, 24, "ЗАВАНТ В ІНС", "#3373bf", "#fff", 12);
-
-        let total_km = 0;
-        const stats = S.route.map((pt, i) => {
-          if (i > 0) {
-            const d = calc_distance(S.route[i - 1].lat, S.route[i - 1].lon, pt.lat, pt.lon);
-            const b = calc_bearing(S.route[i - 1].lat, S.route[i - 1].lon, pt.lat, pt.lon);
-            total_km += d;
-            return { d, b };
-          }
-          return { d: 0, b: 0 };
-        });
-
-        drawText(705, 482, `Точок: ${S.route.length} | Дистанція: ${Math.round(total_km)} км`, 12, C_CYAN);
-        const max_scroll = Math.max(0, S.route.length - MAX_VISIBLE_ROWS);
-        if (list_scroll > max_scroll) list_scroll = max_scroll;
-        drawText(930, 482, `${Math.min(S.route.length, list_scroll + 1)}..${Math.min(S.route.length, list_scroll + MAX_VISIBLE_ROWS)} / ${S.route.length}`, 12, C_MUTED);
-        drawButton(1015, 477, 50, 22, "▲ UP", "#40404d", C_TXT, 11);
-        drawButton(1072, 477, 53, 22, "▼ DOWN", "#40404d", C_TXT, 11);
-
-        drawLine(705, 470, BASE_W - 15, 470, C_BORDER);
-        drawText(708, 454, "№", 12, C_MUTED);
-        drawText(742, 454, "ТОЧКА", 12, C_MUTED);
-        drawText(805, 454, "КООРДИНАТИ (N/E)", 12, C_MUTED);
-        drawText(968, 454, "S (км)", 12, C_MUTED);
-        drawText(1025, 454, "ЗПУ", 12, C_MUTED);
-        drawText(1075, 454, "СТАН", 12, C_MUTED);
-        drawLine(705, 448, BASE_W - 15, 448, C_BORDER);
-
-        let y_row = 425;
-        const row_h = 23;
-        const max_vis = Math.min(S.route.length, list_scroll + MAX_VISIBLE_ROWS);
-        for (let i = 1 + list_scroll; i <= max_vis; i++) {
-          const pt = S.route[i - 1];
-          const is_dest = (i === S.leg_b);
-          const is_orig = (!S.direct_to) && (i === S.leg_a);
-          const is_passed = S.direct_to ? (i < S.leg_b) : (i < S.leg_a);
-
-          if (is_dest) {
-            drawRect(705, y_row - 4, BASE_W - 720, row_h, "rgba(31,102,46,0.85)");
-            drawFrame(705, y_row - 4, BASE_W - 720, row_h, "#4de659");
-          } else if (is_orig) {
-            drawRect(705, y_row - 4, BASE_W - 720, row_h, "rgba(26,64,89,0.50)");
-          }
-          const col_row = is_dest ? C_DTXT : (is_orig ? C_CYAN : (is_passed ? C_MUTED : C_TXT));
-          drawText(708, y_row, `[${String(S.route_s + i - 1).padStart(2, "0")}]`, 12, col_row);
-          drawText(742, y_row, (pt.id || "WP").slice(0, 6), 13, col_row);
-          drawText(805, y_row, fmt_coord_table(pt.lat, pt.lon), 12, col_row);
-          if (i > 1) {
-            drawText(968, y_row, String(Math.round(stats[i - 1].d)).padStart(4, " "), 12, col_row);
-            drawText(1025, y_row, `${String(Math.round(stats[i - 1].b) % 360).padStart(3, "0")}°`, 12, col_row);
-          } else {
-            drawText(968, y_row, "---", 12, C_MUTED);
-            drawText(1025, y_row, "---", 12, C_MUTED);
-          }
-          if (is_dest) drawText(1075, y_row, S.direct_to ? "==> [DIR]" : "==> [АКТ]", 12, C_DTXT);
-          else if (is_orig) drawText(1075, y_row, "[ВІД]", 12, C_CYAN);
-          else if (is_passed) drawText(1075, y_row, "[ПРОЙД]", 11, C_MUTED);
-          else drawText(1075, y_row, "[ОЧІК]", 11, "#b3b3b3");
-          y_row -= row_h;
-        }
-
-        drawText(708, 12, "Клікніть по рядку для миттєвого перемикання на цей ППМ (Direct-To)", 11, "rgba(102,204,255,0.9)");
-        drawLine(BASE_W - 15, 5, BASE_W - 5, 15, "#808080");
-        drawLine(BASE_W - 10, 5, BASE_W - 5, 10, "#808080");
-        drawLine(BASE_W - 20, 5, BASE_W - 5, 20, "#808080");
-      }
-
-      // =========================================================================
-      // 8. 3D-ЕКРАНИ, МІНІ-МАПА (ВСІ ЛІНІЇ СУЦІЛЬНІ), ЧЕК-ЛИСТ ТА DATAREFTOOL
-      // =========================================================================
-      function render3DScreens() {
-        const c1 = document.getElementById("screen-main").getContext("2d");
-        c1.fillStyle = "#000"; c1.fillRect(0, 0, 256, 128);
-        c1.fillStyle = "#59ff59"; c1.font = "bold 28px 'Ubuntu Mono', monospace";
-        c1.textAlign = "left"; c1.textBaseline = "middle";
-        c1.shadowColor = "rgba(89,255,89,0.55)"; c1.shadowBlur = 8;
-        c1.fillText(D.ind_top, 14, 38);
-        c1.fillText(D.ind_bot, 14, 92);
-        c1.shadowBlur = 0;
-
-        const c2 = document.getElementById("screen-small").getContext("2d");
-        c2.fillStyle = "#000"; c2.fillRect(0, 0, 150, 50);
-        c2.fillStyle = "#59ff59"; c2.font = "bold 22px 'Ubuntu Mono', monospace";
-        c2.textAlign = "left"; c2.textBaseline = "middle";
-        c2.shadowColor = "rgba(89,255,89,0.55)"; c2.shadowBlur = 6;
-        c2.fillText(D.ind_odo || "---", 10, 26);
-        c2.shadowBlur = 0;
-        c2.font = "bold 10px 'Ubuntu Mono', monospace";
-        c2.fillStyle = D.l_vnim === 1 ? "#ffb31a" : "#2d333b";
-        c2.fillText("ВНИМ", 98, 16);
-        c2.fillStyle = D.smena_lzp === 1 ? "#59ff59" : "#2d333b";
-        c2.fillText("СМЕНА", 98, 35);
-      }
-
-      function renderMiniMap() {
-        const mc = document.getElementById("map-canvas");
-        const rect = mc.getBoundingClientRect();
-        if (rect.width < 10) return;
-        const dpr = window.devicePixelRatio || 1;
-        mc.width = Math.floor(rect.width * dpr);
-        mc.height = Math.floor(rect.height * dpr);
-        const g = mc.getContext("2d");
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const W = rect.width, H = rect.height;
-        g.fillStyle = "#090c10"; g.fillRect(0, 0, W, H);
-        if (S.route.length === 0) return;
-
-        // Гарантовано СУЦІЛЬНІ лінії по всій міні-мапі (жодного пунктиру!)
-        g.setLineDash([]);
-
-        let minLat = SIM.lat, maxLat = SIM.lat, minLon = SIM.lon, maxLon = SIM.lon;
-        S.route.forEach(p => {
-          if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat;
-          if (p.lon < minLon) minLon = p.lon; if (p.lon > maxLon) maxLon = p.lon;
-        });
-        const padLat = Math.max(0.28, (maxLat - minLat) * 0.25);
-        const padLon = Math.max(0.38, (maxLon - minLon) * 0.25);
-        minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
-
-        const proj = (lat, lon) => [
-          ((lon - minLon) / (maxLon - minLon)) * (W - 34) + 16,
-          H - (((lat - minLat) / (maxLat - minLat)) * (H - 42) + 16)
-        ];
-
-        // 1. Плановий маршрут: суцільна сіра лінія
-        g.setLineDash([]);
-        g.strokeStyle = "#64748b";
-        g.lineWidth = 1.8;
-        g.beginPath();
-        S.route.forEach((p, idx) => { const [x, y] = proj(p.lat, p.lon); idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y); });
-        g.stroke();
-
-        // 2. Активна ЛЗП: суцільна яскраво-зелена (штатна) або суцільна яскраво-блакитна (Direct-To)
-        g.setLineDash([]);
-        if (S.direct_to && S.dir.from && S.route[S.leg_b - 1]) {
-          const [x1, y1] = proj(S.dir.from.lat, S.dir.from.lon);
-          const [x2, y2] = proj(S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          g.strokeStyle = "#38bdf8";
-          g.lineWidth = 2.8;
-          g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-        } else if (S.route[S.leg_a - 1] && S.route[S.leg_b - 1]) {
-          const [x1, y1] = proj(S.route[S.leg_a - 1].lat, S.route[S.leg_a - 1].lon);
-          const [x2, y2] = proj(S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          g.strokeStyle = "#4ade80";
-          g.lineWidth = 2.8;
-          g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-        }
-
-        // 3. Фактичний трек літака: суцільна жовто-помаранчева лінія від вильоту UKBB до поточної позиції
-        if (SIM.track.length >= 1) {
-          g.setLineDash([]);
-          g.strokeStyle = "#f59e0b";
-          g.lineWidth = 2.2;
-          g.beginPath();
-          SIM.track.forEach((p, idx) => { const [x, y] = proj(p.lat, p.lon); idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y); });
-          const [cx, cy] = proj(SIM.lat, SIM.lon);
-          g.lineTo(cx, cy);
-          g.stroke();
-        }
-
-        // 4. Точки ППМ: лише чисті назви без дужок [00]
-        g.font = "11px 'Ubuntu Mono', monospace";
-        g.textAlign = "left";
-        g.textBaseline = "alphabetic";
-        S.route.forEach((p, idx) => {
-          const [x, y] = proj(p.lat, p.lon);
-          const isDest = (idx + 1 === S.leg_b);
-          g.fillStyle = isDest ? "#4ade80" : "#cbd5e1";
-          g.beginPath(); g.arc(x, y, isDest ? 4.2 : 2.8, 0, Math.PI * 2); g.fill();
-          g.fillText(p.id, x + 6, y - 4);
-        });
-
-        // 5. Значок літака
-        const [ax, ay] = proj(SIM.lat, SIM.lon);
-        g.save(); g.translate(ax, ay); g.rotate(rad(SIM.psi_true));
-        g.fillStyle = "#ffd133";
-        g.beginPath(); g.moveTo(0, -8); g.lineTo(5.5, 6); g.lineTo(0, 3); g.lineTo(-5.5, 6); g.closePath(); g.fill();
-        g.restore();
-
-        // 6. Компактний індикатор вітру УВІ у правому верхньому куті (не перекриває ППМ)
-        const bx = W - 82, by = 6, bw = 76, bh = 30;
-        g.fillStyle = "rgba(15, 23, 42, 0.85)";
-        g.strokeStyle = "#334155";
-        g.lineWidth = 1;
-        g.fillRect(bx, by, bw, bh);
-        g.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-        g.font = "10px 'Ubuntu Mono', monospace";
-        g.textAlign = "left";
-        g.fillStyle = "#94a3b8";
-        g.fillText(`U:${String(Math.round(SIM.wind_display_kmh)).padStart(3, " ")}`, bx + 6, by + 12);
-        g.fillStyle = SIM.wind_display_kmh >= 40 ? "#6ee7b7" : "#64748b";
-        g.fillText(`δ:${SIM.wind_display_kmh >= 40 ? String(Math.round(SIM.wind_display_dir) % 360).padStart(3, "0") + "°" : "---"}`, bx + 6, by + 24);
-
-        document.getElementById("map-leg-lbl").textContent = "ОТ-ДО " + (D.ind_odo || "---");
-      }
-
-      function renderChecklistAndDRT() {
-        const s1 = D.power === 1;
-        const s2 = s1 && D.mode_sw >= 1 && S.temp_int >= K.T_OPER;
-        const s3 = s1 && S.ready;
-        const s4 = s1 && S.phase === "nav";
-        const s5 = SIM.airborne;
-        const s6 = s4 && s5 && D.sw_upr === 1 && SIM.ap_on && SIM.sw_343 === 2 && SIM.horiz_on;
-        [s1, s2, s3, s4, s5, s6].forEach((ok, idx) => {
-          const el = document.getElementById("chk-" + (idx + 1));
-          if (el) el.className = ok ? "chk-step done" : "chk-step";
-        });
-
-        const drt = [
-          ["ins/power", D.power],
-          ["ins/state / pg", `${D.state} / ${D.pg}`],
-          ["ins/active", D.active],
-          ["ins/leg_a / leg_b", `${D.leg_a} / ${D.leg_b}`],
-          ["ins/leg_seq", D.leg_seq],
-          ["ins/ind_odo", D.ind_odo || '""'],
-          ["ins/wpt_name", D.name || '""'],
-          ["ins/zpu_out", `${D.zpu.toFixed(1)}°`],
-          ["ins/z_dev_out", `${D.z >= 0 ? "+" : ""}${D.z.toFixed(2)} км`],
-          ["ins/cdi_out", D.cdi.toFixed(2)],
-          ["hpath / psi", `${SIM.hpath.toFixed(1)}° / ${SIM.psi_true.toFixed(1)}°`],
-          ["UVI wind U / δ", `${Math.round(SIM.wind_display_kmh)} / ${SIM.wind_display_kmh >= 40 ? Math.round(SIM.wind_display_dir) + "°" : "---"}`]
-        ];
-        document.getElementById("drt-list").innerHTML = drt.map(([k, v]) =>
-          `<div class="drt-row"><span class="drt-k">${k}</span><span class="drt-v">${v}</span></div>`
-        ).join("");
-
-        document.getElementById("lbl-kinematics").textContent =
-          `W=${Math.round(SIM.gs_kmh)} | Ψ=${String(Math.round(SIM.psi_true) % 360).padStart(3, "0")}° | Z=${D.z >= 0 ? "+" : ""}${D.z.toFixed(1)}`;
-        document.getElementById("lbl-bank").textContent = `${SIM.bank_deg.toFixed(1)}°`;
-        document.getElementById("lbl-temp").textContent = `+${S.temp_int.toFixed(1)}°C`;
-
-        const sauBadge = document.getElementById("sau-mode-badge");
-        if (s6) {
-          sauBadge.textContent = "САУ: ІНС АКТИВНИЙ";
-          sauBadge.className = "badge badge-ok";
-        } else {
-          sauBadge.textContent = SIM.ap_on ? "САУ: ОЧІКУВАННЯ" : "САУ: ВИМК";
-          sauBadge.className = "badge";
-        }
-      }
-
-      // =========================================================================
-      // 9. POINTER EVENTS НА CANVAS (БЕЗ setPointerCapture І БЕЗ preventDefault)
-      // =========================================================================
-      let heldZone = null;
-
-      function getSaslCoords(ev) {
-        const r = saslCanvas.getBoundingClientRect();
-        return [
-          ((ev.clientX - r.left) / r.width) * BASE_W,
-          BASE_H - ((ev.clientY - r.top) / r.height) * BASE_H
-        ];
-      }
-      const inRect = (mx, my, x, y, w, h) => mx >= x && mx <= x + w && my >= y && my <= y + h;
-
-      function releaseHeld() {
-        if (heldZone && heldZone.up) heldZone.up();
-        heldZone = null;
-      }
-
-      saslCanvas.addEventListener("pointerdown", (ev) => {
-        if (!ev.isPrimary) return;
-        if (ev.pointerType === "mouse" && ev.button !== 0) return;
-
-        const [x, y] = getSaslCoords(ev);
-
-        if (inRect(x, y, 535, BASE_H - 33, 85, 25)) {
-          D.sw_upr = D.sw_upr === 1 ? 0 : 1;
-          syncBenchUI();
-          logSASL(`[УПР] -> ${D.sw_upr === 1 ? "ІНС" : "УВК"}`);
-          return;
-        }
-        if (inRect(x, y, 930, BASE_H - 33, 26, 25)) { ui_scale = Math.max(0.6, +(ui_scale - 0.1).toFixed(2)); applyCanvasScale(); return; }
-        if (inRect(x, y, 960, BASE_H - 33, 26, 25)) { ui_scale = Math.min(1.6, +(ui_scale + 0.1).toFixed(2)); applyCanvasScale(); return; }
-
-        if (inRect(x, y, 705, 510, 24, 24)) { fmsIndex = (fmsIndex - 1 + BUILTIN_FMS.length) % BUILTIN_FMS.length; return; }
-        if (inRect(x, y, 965, 510, 24, 24)) { fmsIndex = (fmsIndex + 1) % BUILTIN_FMS.length; return; }
-        if (inRect(x, y, 998, 510, 127, 24)) { list_scroll = 0; load_selected_fms(!SIM.airborne); return; }
-
-        const max_scroll = Math.max(0, S.route.length - MAX_VISIBLE_ROWS);
-        if (inRect(x, y, 1015, 477, 50, 22)) { list_scroll = Math.max(0, list_scroll - 1); return; }
-        if (inRect(x, y, 1072, 477, 53, 22)) { list_scroll = Math.min(max_scroll, list_scroll + 1); return; }
-
-        if (x >= 705 && x <= BASE_W - 15 && y >= 30 && y <= 444) {
-          const row_idx = list_scroll + Math.floor((444 - y) / 23) + 1;
-          const max_vis = Math.min(S.route.length, list_scroll + MAX_VISIBLE_ROWS);
-          if (row_idx >= 1 && row_idx <= max_vis) { ins_set_active_wpt(row_idx); return; }
-        }
-
-        for (const z of zones) {
-          if (inRect(x, y, z.x, z.y, z.w, z.h)) {
-            heldZone = z;
-            if (z.down) z.down();
-            return;
-          }
-        }
-      });
-
-      window.addEventListener("pointerup", releaseHeld);
-      window.addEventListener("pointercancel", releaseHeld);
-      window.addEventListener("blur", releaseHeld);
-
-      saslCanvas.addEventListener("wheel", (ev) => {
-        const [x] = getSaslCoords(ev);
-        if (x >= 700) {
-          ev.preventDefault();
-          const max_scroll = Math.max(0, S.route.length - MAX_VISIBLE_ROWS);
-          list_scroll = ev.deltaY < 0 ? Math.max(0, list_scroll - 1) : Math.min(max_scroll, list_scroll + 1);
-        }
-      }, { passive: false });
-
-      // =========================================================================
-      // 10. КЕРУВАННЯ СТЕНДОМ
-      // =========================================================================
-      function syncBenchUI() {
-        const pwrBtn = document.getElementById("btn-power");
-        pwrBtn.textContent = D.power === 1 ? "⚡ АЗС Живлення (ВГ-3Б): ВКЛ" : "⚡ АЗС Живлення (ВГ-3Б): ВИМК";
-        pwrBtn.className = D.power === 1 ? "btn btn-green" : "btn btn-red";
-
-        const toBtn = document.getElementById("btn-takeoff");
-        toBtn.textContent = SIM.tas_kmh >= 40 ? "🛬 На стоянку (0 км/год)" : "🛫 Зліт (750 км/год)";
-        toBtn.className = SIM.tas_kmh >= 40 ? "btn btn-amber" : "btn btn-blue";
-
-        const apBtn = document.getElementById("btn-ap");
-        apBtn.textContent = SIM.ap_on ? "АП: ВКЛ" : "АП: ВИМК";
-        apBtn.className = SIM.ap_on ? "btn btn-green" : "btn";
-
-        const s343 = document.getElementById("btn-343");
-        s343.textContent = SIM.sw_343 === 2 ? "343: 2 (НАВІГ)" : "343: 1 (КУРС)";
-        s343.className = SIM.sw_343 === 2 ? "btn btn-blue" : "btn";
-
-        const hBtn = document.getElementById("btn-horiz");
-        hBtn.textContent = SIM.horiz_on ? "ГОРИЗОНТ: ВКЛ" : "ГОРИЗОНТ: ВИМК";
-        hBtn.className = SIM.horiz_on ? "btn btn-green" : "btn";
-
-        const uBtn = document.getElementById("btn-upr-bench");
-        uBtn.textContent = D.sw_upr === 1 ? "УПР: ІНС" : "УПР: УВК";
-        uBtn.className = D.sw_upr === 1 ? "btn btn-green" : "btn";
-
-        document.getElementById("sl-tas").value = SIM.tas_kmh;
-        document.getElementById("val-tas").textContent = `${Math.round(SIM.tas_kmh)} км/год`;
-
-        document.getElementById("sl-manual-bank").value = SIM.manual_bank_deg;
-        document.getElementById("val-manual-bank").textContent = `${SIM.manual_bank_deg > 0 ? "+" : ""}${Math.round(SIM.manual_bank_deg)}°`;
-
-        document.getElementById("sl-wind-spd").value = SIM.wind_display_kmh;
-        document.getElementById("val-wind-spd").textContent = `${Math.round(SIM.wind_display_kmh)} км/год`;
-        const noteEl = document.getElementById("wind-rle-note");
-        if (SIM.wind_display_kmh < 40) {
-          noteEl.textContent = "Вплив вітру на траєкторію та АП відключено (УС=0°). При U < 40 км/год напрямок δ приховано на УВІ за РЛЭ.";
-          noteEl.className = "sl-note sl-note-warn";
-        } else {
-          noteEl.textContent = "Вплив вітру на траєкторію та АП відключено (УС=0°). На УВІ U/δ індикується U та δ.";
-          noteEl.className = "sl-note";
-        }
-
-        const dirInt = Math.round(SIM.wind_display_dir) % 360;
-        document.getElementById("sl-wind-dir").value = SIM.wind_display_dir;
-        document.getElementById("val-wind-dir").textContent = `${String(dirInt).padStart(3, "0")}° (${compassWindHint(dirInt)})`;
-        document.getElementById("wind-arrow-icon").style.transform = `rotate(${dirInt}deg)`;
-
-        document.querySelectorAll(".warp-btn").forEach(b => {
-          b.className = Number(b.dataset.warp) === SIM.warp ? "btn btn-sm btn-green warp-btn" : "btn btn-sm warp-btn";
-        });
-      }
-
-      document.getElementById("btn-power").addEventListener("click", () => {
-        D.power = D.power === 1 ? 0 : 1;
-        syncBenchUI();
-        logSASL(`[INS_PWR] АЗС / ВГ-3Б живлення ІНС -> ${D.power === 1 ? "ВКЛ (27В/115В)" : "ВИМК"}`);
-      });
-
-      document.getElementById("btn-takeoff").addEventListener("click", () => {
-        if (SIM.tas_kmh < 40) {
-          SIM.tas_kmh = 750;
-          if (S.route.length >= 2) SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          logSASL(`[FLIGHT] Зліт: TAS=750 км/год, курс на ППМ ${D.num}.`);
-        } else {
-          SIM.tas_kmh = 0; SIM.ap_on = false; SIM.horiz_on = false; SIM.bank_deg = 0; SIM.manual_bank_deg = 0;
-          logSASL("[FLIGHT] Літак на стоянці (TAS=0 км/год).");
-        }
-        syncBenchUI();
-      });
-
-      document.getElementById("btn-scen-ready").addEventListener("click", () => {
-        D.power = 1; D.mode_sw = 3; D.param_sw = 6; D.sw_upr = 1;
-        S.temp_int = K.T_OPER; S.started = true; S.ready = true; S.locked_method = 0;
-        S.align_t = K.TOTAL_SEC[0]; S.fault = false;
-        S.phi0 = SIM.lat; S.lam0 = SIM.lon; S.snap_lat = SIM.lat; S.snap_lon = SIM.lon;
-        S.hdg_set = true; S.hdg_bias = 0;
-        SIM.tas_kmh = 750; SIM.ap_on = true; SIM.sw_343 = 2; SIM.horiz_on = true; SIM.warp = 5;
-        SIM.manual_bank_deg = 0;
-        if (S.route.length >= 2) SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-        syncBenchUI();
-        logSASL("[SCENARIO] Готовий політ: ІНС у НАВИГ (ПГ=0), УПР:ІНС, АП+343(2)+ГОРИЗОНТ, 750 км/год.");
-      });
-
-      document.getElementById("btn-cold-dark").addEventListener("click", resetColdAndDark);
-      document.getElementById("btn-ap").addEventListener("click", () => { SIM.ap_on = !SIM.ap_on; syncBenchUI(); });
-      document.getElementById("btn-343").addEventListener("click", () => { SIM.sw_343 = SIM.sw_343 === 2 ? 1 : 2; syncBenchUI(); });
-      document.getElementById("btn-horiz").addEventListener("click", () => { SIM.horiz_on = !SIM.horiz_on; syncBenchUI(); });
-      document.getElementById("btn-upr-bench").addEventListener("click", () => { D.sw_upr = D.sw_upr === 1 ? 0 : 1; syncBenchUI(); });
-
-      document.getElementById("btn-hdg-left").addEventListener("click", () => {
-        SIM.psi_true = (SIM.psi_true - 15 + 360) % 360;
-        logSASL(`[HDG] Ручний доворот -15° -> Ψ=${Math.round(SIM.psi_true)}°`);
-      });
-      document.getElementById("btn-hdg-right").addEventListener("click", () => {
-        SIM.psi_true = (SIM.psi_true + 15) % 360;
-        logSASL(`[HDG] Ручний доворот +15° -> Ψ=${Math.round(SIM.psi_true)}°`);
-      });
-
-      document.getElementById("sl-tas").addEventListener("input", e => { SIM.tas_kmh = Number(e.target.value); syncBenchUI(); });
-      document.getElementById("sl-manual-bank").addEventListener("input", e => { SIM.manual_bank_deg = Number(e.target.value); syncBenchUI(); });
-      document.getElementById("btn-bank-zero").addEventListener("click", () => { SIM.manual_bank_deg = 0; syncBenchUI(); });
-      document.getElementById("sl-wind-spd").addEventListener("input", e => { SIM.wind_display_kmh = Number(e.target.value); syncBenchUI(); });
-      document.getElementById("btn-wind-calm").addEventListener("click", () => { SIM.wind_display_kmh = 0; syncBenchUI(); });
-      document.getElementById("sl-wind-dir").addEventListener("input", e => { SIM.wind_display_dir = Number(e.target.value); syncBenchUI(); });
-
-      document.querySelectorAll(".warp-btn").forEach(btn => {
-        btn.addEventListener("click", () => { SIM.warp = Number(btn.dataset.warp); syncBenchUI(); });
-      });
-
-      document.getElementById("btn-scen-near").addEventListener("click", () => {
-        const a = S.dir.from || S.route[S.leg_a - 1], b = S.route[S.leg_b - 1];
-        if (!a || !b) return;
-        if (SIM.tas_kmh < 400) SIM.tas_kmh = 750;
-        const brgBack = (calc_bearing(b.lat, b.lon, a.lat, a.lon) + 360.0) % 360.0;
-        const distKm = (SIM.tas_kmh / 60.0) * 2.1;
-        SIM.lat = b.lat + (distKm * Math.cos(rad(brgBack))) / 111.132;
-        SIM.lon = b.lon + (distKm * Math.sin(rad(brgBack))) / (111.132 * Math.cos(rad(b.lat)));
-        SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, b.lat, b.lon);
-        if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
-        syncBenchUI();
-        logSASL(`[SCENARIO] Стрибок за 2.1 хв (~${distKm.toFixed(1)} км) до ППМ ${D.num} (${b.id}).`);
-      });
-
-      document.getElementById("btn-scen-offset").addEventListener("click", () => {
-        const b = S.route[S.leg_b - 1];
-        if (!b) return;
-        SIM.lat = b.lat + 0.22; SIM.lon = b.lon + 0.16;
-        if (SIM.tas_kmh < 400) SIM.tas_kmh = 750;
-        if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
-        syncBenchUI();
-        logSASL(`[SCENARIO] Зсув +25 км убік від ППМ ${D.num} (${b.id}).`);
-      });
-
-      document.getElementById("btn-load-disk").addEventListener("click", () => document.getElementById("fms-file-input").click());
-      document.getElementById("fms-file-input").addEventListener("change", ev => {
-        const file = ev.target.files[0]; if (!file) return;
-        const reader = new FileReader();
-        reader.onload = e => {
-          const lines = e.target.result.split(/\r?\n/);
-          const pts = []; let in_wpts = false;
-          lines.forEach(line => {
-            if (/^\s*NUMENR\b/.test(line)) { in_wpts = true; return; }
-            const parts = line.trim().split(/\s+/);
-            const wtype = Number(parts[0]);
-            const alt = parts.length >= 5 ? Number(parts[parts.length - 3]) : NaN;
-            if ((in_wpts && parts.length >= 5 && wtype >= 1 && !isNaN(alt)) || (!in_wpts && parts.length === 5 && wtype >= 1 && !isNaN(alt))) {
-              const lat = Number(parts[parts.length - 2]), lon = Number(parts[parts.length - 1]);
-              if (!isNaN(lat) && !isNaN(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-                pts.push({ id: parts[1], lat, lon });
-              }
-            }
-          });
-          if (pts.length >= 2) {
-            BUILTIN_FMS.push({ name: file.name, pts });
-            fmsIndex = BUILTIN_FMS.length - 1;
-            load_fms_points(pts, file.name, !SIM.airborne);
-          } else {
-            logSASL(`[INS_FMS] Не вдалося розпізнати точки у ${file.name}.`, "ERR");
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      document.getElementById("btn-clear-log").addEventListener("click", () => { document.getElementById("sasl-log").innerHTML = ""; });
-
-      // =========================================================================
-      // 11. СТАРТ У COLD & DARK (60 FPS ІЗ TRY/CATCH)
-      // =========================================================================
-      applyCanvasScale();
-      resetColdAndDark();
-
-      let lastTs = performance.now();
-      let errShown = false;
-      function loop(ts) {
-        try {
-          const dt = clamp((ts - lastTs) / 1000.0, 0.0, 0.1);
-          lastTs = ts;
-          stepSimulation(dt);
-          renderPanel();
-          render3DScreens();
-          renderMiniMap();
-          renderChecklistAndDRT();
-        } catch (err) {
-          if (!errShown) {
-            errShown = true;
-            logSASL("ERROR: " + (err && err.message ? err.message : String(err)), "ERR");
-          }
-        }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
+      return false;
+    };
+    if (handleG(602, 362, 34, 54, "cov_diff_02",  "il76/sard/sw/diff_02")) return;
+    if (handleG(646, 362, 34, 54, "cov_ditching", "il76/sard/sw/ditching")) return;
+    if (handleG(704, 362, 34, 54, "cov_dep_crew", "il76/sard/sw/depress_crew")) return;
+    if (handleG(770, 274, 34, 58, "cov_safety_l", "il76/sard/sw/depress_all_l")) return;
+    if (handleG(820, 274, 34, 58, "cov_safety_r", "il76/sard/sw/depress_all_r")) return;
+
+    if (x >= 754 && x <= 846 && y >= 362 && y <= 416) {
+      const mOn = dr["il76/sard/sw/depress_cargo_main"] > 0.5;
+      const eOn = dr["il76/sard/sw/depress_cargo_emerg"] > 0.5;
+      if (isRight || (ui.cov_dep_cargo === 1 && y >= 404)) { if (!mOn && !eOn) ui.cov_dep_cargo = 0; }
+      else if (ui.cov_dep_cargo === 0) ui.cov_dep_cargo = 1;
+      else if (x < 800) dr["il76/sard/sw/depress_cargo_main"] = mOn ? 0 : 1;
+      else dr["il76/sard/sw/depress_cargo_emerg"] = eOn ? 0 : 1;
+      return;
+    }
+
+    if (Math.abs(x - 790) < 18 && Math.abs(y - 206) < 26) { dr["il76/sard/sw/valves_crew"] = (dr["il76/sard/sw/valves_crew"] + (isRight ? 2 : 1)) % 3; return; }
+    if (Math.abs(x - 834) < 18 && Math.abs(y - 206) < 26) { dr["il76/sard/sw/valves_cargo"] = (dr["il76/sard/sw/valves_cargo"] + (isRight ? 2 : 1)) % 3; return; }
+    if (Math.abs(x - 838) < 42 && Math.abs(y - 90) < 42) { dr["il76/sard/sw/frame14"] = (dr["il76/sard/sw/frame14"] + (isRight ? 3 : 1)) % 4; return; }
+  }
+
+  canvas.addEventListener('click', (ev) => handlePointerAction(ev, false));
+  canvas.addEventListener('contextmenu', (ev) => { ev.preventDefault(); handlePointerAction(ev, true); });
+
+  canvas.addEventListener('wheel', (ev) => {
+    const { x, y } = getSaslCoords(ev);
+    const dir = ev.deltaY < 0 ? 1 : -1;
+    const regs = [
+      {ox: 16,  diff:"il76/sard/dials/diff_crew",  start:"il76/sard/dials/start_press_crew",  rate:"il76/sard/dials/rate_crew"},
+      {ox: 486, diff:"il76/sard/dials/diff_cargo", start:"il76/sard/dials/start_press_cargo", rate:"il76/sard/dials/rate_cargo"},
+    ];
+    for (const r of regs) {
+      const ry = 474;
+      if (Math.abs(x - (r.ox + 44)) < 30 && Math.abs(y - (ry + 50)) < 30) { ev.preventDefault(); dr[r.diff] = clamp(dr[r.diff] + dir * 0.01, 0, 0.63); return; }
+      if (Math.abs(x - (r.ox + 229)) < 30 && Math.abs(y - (ry + 50)) < 30) { ev.preventDefault(); dr[r.start] = clamp(dr[r.start] + dir * 5, 450, 800); return; }
+      if (Math.abs(x - (r.ox + 416)) < 30 && Math.abs(y - (ry + 50)) < 30) { ev.preventDefault(); dr[r.rate] = clamp(dr[r.rate] + dir * 0.01, 0.05, 0.50); return; }
+    }
+    if (Math.hypot(x - 115, y - 96) <= 74) {
+      ui.diff_pulled = true; ui.diff_pulled_until = performance.now() + 3000;
+      ev.preventDefault();
+      const cur = (dr["il76/sard/dials/diff_crew"] + dr["il76/sard/dials/diff_cargo"]) * 0.5;
+      const nv = clamp(cur + dir * 0.02, 0.20, 0.63);
+      dr["il76/sard/dials/diff_crew"] = nv; dr["il76/sard/dials/diff_cargo"] = nv;
+    }
+  }, { passive: false });
+
+  const altSlider = document.getElementById('altSlider');
+  const altVal = document.getElementById('altVal');
+  altSlider.addEventListener('input', () => { sim.alt_m = parseFloat(altSlider.value); altVal.textContent = `${sim.alt_m} м`; });
+
+  const btnFlowL = document.getElementById('btnFlowL');
+  const btnFlowR = document.getElementById('btnFlowR');
+  btnFlowL.addEventListener('click', () => { sim.flowL_on = !sim.flowL_on; btnFlowL.classList.toggle('active', sim.flowL_on); btnFlowL.textContent = sim.flowL_on ? 'СКВ Лів: 4.7' : 'СКВ Лів: 0.0'; });
+  btnFlowR.addEventListener('click', () => { sim.flowR_on = !sim.flowR_on; btnFlowR.classList.toggle('active', sim.flowR_on); btnFlowR.textContent = sim.flowR_on ? 'СКВ Прав: 4.7' : 'СКВ Прав: 0.0'; });
+
+  const setAlt = (m) => { sim.alt_m = m; altSlider.value = m; altVal.textContent = `${m} м`; };
+  document.getElementById('preGround').addEventListener('click', () => setAlt(0));
+  document.getElementById('pre5200').addEventListener('click', () => setAlt(5200));
+  document.getElementById('pre12000').addEventListener('click', () => setAlt(12000));
+
+  const spdBtns = { 1: document.getElementById('spd1'), 5: document.getElementById('spd5'), 20: document.getElementById('spd20') };
+  Object.entries(spdBtns).forEach(([k, btn]) => {
+    btn.addEventListener('click', () => {
+      sim.speed = Number(k);
+      Object.values(spdBtns).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     });
-  </script>
+  });
+
+  const btnTest = document.getElementById('btnLampTest');
+  const endTest = () => { ui.test_crew = false; ui.test_cargo = false; btnTest.classList.remove('active'); };
+  btnTest.addEventListener('pointerdown', () => { ui.test_crew = true; ui.test_cargo = true; btnTest.classList.add('active'); });
+  window.addEventListener('pointerup', endTest);
+  window.addEventListener('pointercancel', endTest);
+  window.addEventListener('blur', endTest);
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = (now - lastT) / 1000;
+    lastT = now;
+    if (ui.diff_pulled && now > ui.diff_pulled_until) ui.diff_pulled = false;
+    stepSard(dt);
+    drawAll();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
