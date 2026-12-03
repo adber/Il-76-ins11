@@ -14,7 +14,7 @@
       padding: 0;
       background: #0b0d11;
       color: #e2e8f0;
-      font-family: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: 'Ubuntu Mono', Consolas, ui-monospace, monospace;
       touch-action: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -27,7 +27,7 @@
       gap: 12px;
     }
 
-    /* Контейнер головної 2D-панелі SASL 3 (вільний свайп і pinch-to-zoom) */
+    /* Контейнер 2D-панелі SASL 3 (вільний горизонтальний свайп та pinch-to-zoom) */
     .panel-scroll {
       width: 100%;
       overflow-x: auto;
@@ -48,6 +48,7 @@
       border-radius: 12px;
       padding: 6px;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+      touch-action: auto;
     }
     #sasl-canvas {
       display: block;
@@ -69,14 +70,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
+      gap: 6px 8px;
       font-size: 11px;
     }
-    .chk-title {
-      color: #ffd133;
-      font-weight: 700;
-      margin-right: 4px;
-    }
+    .chk-title { color: #ffd133; font-weight: 700; margin-right: 4px; }
     .chk-step {
       padding: 3px 8px;
       border-radius: 6px;
@@ -93,8 +90,8 @@
     }
     .chk-arrow { color: #475569; }
 
-    /* Нижній тестовий стенд */
-    .bench {
+    /* Сітка тестового стенду */
+    .bench, .bench-bottom {
       width: 100%;
       max-width: 1240px;
       display: grid;
@@ -102,13 +99,10 @@
       gap: 12px;
     }
     @media (min-width: 1024px) {
-      .bench {
-        grid-template-columns: 4fr 5fr 3fr;
-      }
-      .span-all {
-        grid-column: 1 / -1;
-      }
+      .bench { grid-template-columns: 5fr 7fr; }
+      .bench-bottom { grid-template-columns: 5fr 7fr; }
     }
+
     .card {
       background: #12151c;
       border: 1px solid #28303e;
@@ -126,12 +120,7 @@
       padding-bottom: 6px;
       gap: 8px;
     }
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #ffd133;
-    }
+    .card-title { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #ffd133; }
     .badge {
       font-size: 11px;
       padding: 2px 8px;
@@ -141,27 +130,19 @@
       border: 1px solid #334155;
       white-space: nowrap;
     }
-    .badge-ok {
-      background: #064e3b;
-      color: #6ee7b7;
-      border-color: #10b981;
-    }
+    .badge-ok { background: #064e3b; color: #6ee7b7; border-color: #10b981; }
 
     /* Міні-мапа */
     .map-box {
       width: 100%;
-      height: 235px;
+      height: 265px;
       background: #090c10;
       border: 1px solid #232b38;
       border-radius: 8px;
       overflow: hidden;
-    }
-    #map-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
       touch-action: auto;
     }
+    #map-canvas { width: 100%; height: 100%; display: block; touch-action: auto; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -171,19 +152,8 @@
       font-size: 11px;
       color: #94a3b8;
     }
-    .legend-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .swatch {
-      display: inline-block;
-      width: 10px;
-      height: 2px;
-      vertical-align: middle;
-      margin-right: 4px;
-    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .swatch { display: inline-block; width: 12px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 1px; }
 
     /* 3D-екрани кабіни */
     .screens-row {
@@ -197,43 +167,21 @@
       border-radius: 8px;
       padding: 8px;
     }
-    .screen-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .screen-lbl {
-      font-size: 10px;
-      color: #64748b;
-    }
-    .screen-cv {
-      background: #000;
-      border: 1px solid #2d3544;
-      border-radius: 6px;
-      display: block;
-      touch-action: auto;
-    }
+    .screen-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .screen-lbl { font-size: 10px; color: #64748b; }
+    .screen-cv { background: #000; border: 1px solid #2d3544; border-radius: 6px; display: block; touch-action: auto; }
 
-    /* Кнопки та сітки */
-    .btn-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .btn-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    @media (min-width: 520px) {
-      .btn-grid-4 { grid-template-columns: repeat(4, 1fr); }
-    }
+    /* Кнопки */
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 560px) { .btn-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
     .btn {
       font-family: inherit;
       font-size: 11px;
       font-weight: 700;
-      padding: 7px 6px;
+      padding: 8px 6px;
       border-radius: 8px;
       border: 1px solid #333c4b;
       background: #1d222c;
@@ -241,60 +189,78 @@
       cursor: pointer;
       transition: background 0.12s, border-color 0.12s;
       text-align: center;
+      touch-action: auto;
     }
     .btn:hover { border-color: #38bdf8; }
     .btn-green { background: #14532d; border-color: #22c55e; color: #fff; }
     .btn-blue  { background: #0c4a6e; border-color: #38bdf8; color: #fff; }
     .btn-amber { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
     .btn-red   { background: #4c1118; border-color: #ef4444; color: #fecaca; }
-    .btn-sm    { padding: 4px 8px; font-size: 11px; font-weight: 400; }
+    .btn-sm    { padding: 4px 8px; font-size: 11px; font-weight: 700; }
 
-    /* Слайдери */
-    .sliders-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px 12px;
-      font-size: 11px;
-    }
-    @media (min-width: 520px) {
-      .sliders-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .sl-item {
+    /* Блок повзунків (TAS, Ручний КРЕН, Вітер U/δ лише для УВІ) */
+    .sliders-panel {
+      background: #0d1016;
+      border: 1px solid #232b38;
+      border-radius: 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 9px;
+      font-size: 11px;
     }
+    .sl-item { display: flex; flex-direction: column; gap: 4px; }
     .sl-top {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      color: #94a3b8;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
     }
     .sl-val { font-weight: 700; color: #38bdf8; }
+    .sl-note { font-size: 10px; color: #94a3b8; }
+    .sl-note-warn { color: #fbbf24; }
+    .sl-divider { border-top: 1px solid #1f2634; padding-top: 8px; margin-top: 2px; }
     input[type="range"] {
       width: 100%;
       accent-color: #38bdf8;
       cursor: pointer;
+      height: 6px;
+      touch-action: auto;
     }
-    .warp-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+    .wind-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #172030;
+      border: 1px solid #2e405e;
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    #wind-arrow-icon {
+      display: inline-block;
+      font-size: 13px;
+      line-height: 1;
+      transition: transform 0.1s linear;
     }
 
     /* DataRefTool та SASLLog */
     .drt-box {
-      flex: 1;
-      max-height: 310px;
+      height: 185px;
       overflow-y: auto;
       background: #090c10;
       border: 1px solid #222936;
       border-radius: 8px;
       padding: 8px;
       font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px 12px;
     }
+    @media (min-width: 520px) { .drt-box { grid-template-columns: 1fr 1fr; } }
     .drt-row {
       display: flex;
       justify-content: space-between;
@@ -306,7 +272,7 @@
     .drt-v { color: #6ee7b7; font-weight: 700; }
 
     .log-box {
-      height: 115px;
+      height: 185px;
       overflow-y: auto;
       background: #090c10;
       border: 1px solid #222936;
@@ -327,15 +293,15 @@
   <!-- 1. ГОЛОВНА 2D-ПАНЕЛЬ SASL 3 (ins_menu-v7.lua — 1140 x 620, 1:1 Canvas) -->
   <div class="panel-scroll">
     <div class="panel-frame">
-      <canvas id="sasl-canvas"></canvas>
+      <canvas id="sasl-canvas" width="1140" height="620"></canvas>
     </div>
     <input id="fms-file-input" type="file" accept=".fms,.txt" class="hidden" />
   </div>
 
-  <!-- 2. ЧЕК-ЛИСТ ЗАПУСКУ З COLD & DARK -->
+  <!-- 2. ЖИВИЙ ЧЕК-ЛИСТ ЗАПУСКУ З COLD & DARK -->
   <div class="checklist-bar">
     <span class="chk-title">ЧЕК-ЛИСТ COLD &amp; DARK:</span>
-    <span id="chk-1" class="chk-step">1. АЗС Живлення</span>
+    <span id="chk-1" class="chk-step">1. АЗС Живлення (ВГ-3Б)</span>
     <span class="chk-arrow">→</span>
     <span id="chk-2" class="chk-step">2. ОБОГР (+20°C)</span>
     <span class="chk-arrow">→</span>
@@ -348,13 +314,12 @@
     <span id="chk-6" class="chk-step">6. УПР:ІНС + АП + 343=2 + ГОРИЗ</span>
   </div>
 
-  <!-- 3. НИЖНІЙ ТЕСТОВИЙ СТЕНД -->
+  <!-- 3. ОСНОВНИЙ СТЕНД: МАПА + 3D-ЕКРАНИ (ЗЛІВА) | ЖИВЛЕННЯ, ПОЛІТ, САУ (СПРАВА) -->
   <div class="bench">
-
-    <!-- Лівий блок: Міні-мапа -->
+    <!-- Ліва колонка: Міні-мапа (усі ЛЗП суцільні) та 3D-екрани кабіни -->
     <div class="card">
       <div class="card-hdr">
-        <span class="card-title">МІНІ-МАПА МАРШРУТУ</span>
+        <span class="card-title">МІНІ-МАПА МАРШРУТУ ТА 3D-ЕКРАНИ КАБІНИ</span>
         <span id="map-leg-lbl" class="badge">ОТ-ДО ---</span>
       </div>
       <div class="map-box">
@@ -362,86 +327,124 @@
       </div>
       <div class="legend">
         <div class="legend-items">
-          <span><span class="swatch" style="background:#38bdf8;"></span>Маршрут</span>
+          <span><span class="swatch" style="background:#64748b;"></span>Маршрут</span>
           <span><span class="swatch" style="background:#4ade80;"></span>ЛЗП</span>
-          <span><span class="swatch" style="background:#22d3ee;"></span>Direct-To</span>
+          <span><span class="swatch" style="background:#38bdf8;"></span>Direct-To</span>
           <span><span class="swatch" style="background:#f59e0b;"></span>Трек</span>
         </div>
-        <button id="btn-cold-dark" class="btn btn-sm btn-amber">↺ Cold &amp; Dark</button>
-      </div>
-    </div>
-
-    <!-- Центральний блок: 3D-екрани + Живлення / Політ / САУ (БЕЗ кнопки «Тест ламп») -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-title">3D-ЕКРАНИ · ЖИВЛЕННЯ, ПОЛІТ І САУ</span>
-        <span id="sau-mode-badge" class="badge">САУ: ВИМК</span>
+        <span id="lbl-kinematics" style="color:#cbd5e1;">W=0 | Ψ=180° | Z=0.0</span>
       </div>
 
       <div class="screens-row">
         <div class="screen-col">
           <span class="screen-lbl">ins_screen.lua (256×128)</span>
-          <canvas id="screen-main" width="256" height="128" class="screen-cv" style="width:208px;height:104px;"></canvas>
+          <canvas id="screen-main" width="256" height="128" class="screen-cv" style="width:210px;height:105px;"></canvas>
         </div>
         <div class="screen-col">
           <span class="screen-lbl">ins_screen_small.lua (150×50)</span>
           <canvas id="screen-small" width="150" height="50" class="screen-cv" style="width:150px;height:50px;"></canvas>
           <div style="font-size:11px;color:#94a3b8;margin-top:4px;">
             Крен: <span id="lbl-bank" style="color:#38bdf8;font-weight:700;">0.0°</span> |
-            Ψ: <span id="lbl-psi" style="color:#6ee7b7;font-weight:700;">180°</span> |
             T°: <span id="lbl-temp" style="color:#fbbf24;font-weight:700;">+5.0°C</span>
           </div>
         </div>
       </div>
-
-      <!-- Живлення ІНС та Зліт/Стоянка -->
-      <div class="btn-grid-2">
-        <button id="btn-power" class="btn btn-red">⚡ Живлення ІНС (АЗС/ВГ-3Б): ВИМК</button>
-        <button id="btn-takeoff" class="btn btn-blue">🛫 Зліт (780 км/год)</button>
-      </div>
-
-      <!-- Кнопки САУ -->
-      <div class="btn-grid-4">
-        <button id="btn-pause" class="btn btn-green">▶ Старт</button>
-        <button id="btn-ap" class="btn">АП: ВИМК</button>
-        <button id="btn-343" class="btn">343: КУРС (1)</button>
-        <button id="btn-horiz" class="btn">ГОРИЗ: ВИМК</button>
-      </div>
-
-      <!-- Слайдери -->
-      <div class="sliders-grid">
-        <label class="sl-item">
-          <div class="sl-top"><span>Швидкість W (GS):</span><span id="val-gs" class="sl-val">0 км/ч</span></div>
-          <input id="sl-gs" type="range" min="0" max="950" step="10" value="0" />
-        </label>
-        <label class="sl-item">
-          <div class="sl-top"><span>Ручка КРЕН:</span><span id="val-roll" class="sl-val" style="color:#fbbf24;">0°</span></div>
-          <input id="sl-roll" type="range" min="-30" max="30" step="1" value="0" />
-        </label>
-        <div class="sl-item">
-          <div class="sl-top"><span>Швидкість симуляції:</span><span id="val-warp" class="sl-val">x1</span></div>
-          <div class="warp-row">
-            <button data-warp="1"  class="btn btn-sm btn-green warp-btn">1x</button>
-            <button data-warp="5"  class="btn btn-sm warp-btn">5x</button>
-            <button data-warp="10" class="btn btn-sm warp-btn">10x</button>
-            <button data-warp="20" class="btn btn-sm warp-btn">20x</button>
-          </div>
-        </div>
-        <div class="sl-item" style="justify-content:flex-end;">
-          <button id="btn-upr-bench" class="btn">УПР: УВК (НВ-ПБ)</button>
-        </div>
-      </div>
-
-      <!-- Швидкі сценарії -->
-      <div class="btn-grid-4">
-        <button id="btn-scen-ready" class="btn btn-green">⚡ Готовий політ</button>
-        <button id="btn-scen-near" class="btn btn-blue">⏩ За 2.1 хв ППМ</button>
-        <button id="btn-scen-offset" class="btn btn-amber">↗ Зсув +25 км</button>
-        <button id="btn-load-disk" class="btn">📂 Свій .fms</button>
-      </div>
     </div>
 
-    <!-- Правий блок: DataRefTool -->
+    <!-- Права колонка: Живлення, Політ, САУ та Дисплей-вітер УВІ -->
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-title">ЖИВЛЕННЯ, ПОЛІТ ТА КЕРУВАННЯ САУ</span>
+        <span id="sau-mode-badge" class="badge">САУ: ВИМК</span>
+      </div>
+
+      <!-- Живлення та Зліт -->
+      <div class="btn-grid-2">
+        <button id="btn-power" class="btn btn-red">⚡ АЗС Живлення (ВГ-3Б): ВИМК</button>
+        <button id="btn-takeoff" class="btn btn-blue">🛫 Зліт (750 км/год)</button>
+      </div>
+
+      <!-- Швидкі стани + САУ -->
+      <div class="btn-grid-4">
+        <button id="btn-scen-ready" class="btn btn-green">⚡ Готовий політ</button>
+        <button id="btn-cold-dark" class="btn btn-amber">↺ Cold &amp; Dark</button>
+        <button id="btn-ap" class="btn">АП: ВИМК</button>
+        <button id="btn-343" class="btn">343: 1 (КУРС)</button>
+      </div>
+
+      <div class="btn-grid-4">
+        <button id="btn-horiz" class="btn">ГОРИЗОНТ: ВИМК</button>
+        <button id="btn-upr-bench" class="btn">УПР: УВК</button>
+        <button id="btn-hdg-left" class="btn">◀ Курс -15°</button>
+        <button id="btn-hdg-right" class="btn">Курс +15° ▶</button>
+      </div>
+
+      <!-- Повзунки польоту та дисплейний вітер для УВІ U/δ -->
+      <div class="sliders-panel">
+        <!-- Повітряна/Шляхова швидкість -->
+        <div class="sl-item">
+          <div class="sl-top">
+            <span>Швидкість польоту (TAS = W):</span>
+            <span id="val-tas" class="sl-val">0 км/год</span>
+          </div>
+          <input id="sl-tas" type="range" min="0" max="900" step="10" value="0" />
+        </div>
+
+        <!-- Ручка КРЕН (для ручного керування, коли САУ не веде по ЛЗП) -->
+        <div class="sl-item">
+          <div class="sl-top">
+            <span>Ручний КРЕН (коли АП не веде по ЛЗП):</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="val-manual-bank" class="sl-val" style="color:#fbbf24;">0°</span>
+              <button id="btn-bank-zero" class="btn btn-sm">0°</button>
+            </div>
+          </div>
+          <input id="sl-manual-bank" type="range" min="-30" max="30" step="1" value="0" style="accent-color:#fbbf24;" />
+        </div>
+
+        <!-- Вітер U / δ — виключно для індикації УВІ (без впливу на траєкторію й АП!) -->
+        <div class="sl-item sl-divider">
+          <div class="sl-top">
+            <span>Швидкість вітру U <span style="color:#64748b;">(лише індикація УВІ U/δ)</span>:</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="val-wind-spd" class="sl-val" style="color:#6ee7b7;">0 км/год</span>
+              <button id="btn-wind-calm" class="btn btn-sm">Штиль 0</button>
+            </div>
+          </div>
+          <input id="sl-wind-spd" type="range" min="0" max="180" step="5" value="0" style="accent-color:#34d399;" />
+          <div id="wind-rle-note" class="sl-note sl-note-warn">
+            Вплив вітру на траєкторію та АП відключено (УС=0°). При U &lt; 40 км/год напрямок δ приховано на УВІ за РЛЭ.
+          </div>
+        </div>
+
+        <div class="sl-item">
+          <div class="sl-top">
+            <span>Напрямок вітру δ (звідки дме, лише для УВІ):</span>
+            <span class="wind-pill">
+              <span id="wind-arrow-icon">↓</span>
+              <span id="val-wind-dir">270° (Зх → Сх)</span>
+            </span>
+          </div>
+          <input id="sl-wind-dir" type="range" min="0" max="360" step="5" value="270" style="accent-color:#fbbf24;" />
+        </div>
+      </div>
+
+      <!-- Сценарії тесту + Завантаження .fms + Прискорення польоту -->
+      <div class="btn-grid-4">
+        <button id="btn-scen-near" class="btn btn-blue">⏩ За 2.1 хв до ППМ</button>
+        <button id="btn-scen-offset" class="btn btn-amber">↔ Зсув +25 км</button>
+        <button id="btn-load-disk" class="btn">📂 Свій .fms</button>
+        <div class="btn-grid-3">
+          <button data-warp="1"  class="btn btn-sm btn-green warp-btn">1x</button>
+          <button data-warp="5"  class="btn btn-sm warp-btn">5x</button>
+          <button data-warp="20" class="btn btn-sm warp-btn">20x</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. DATAREFTOOL ТА SASLLOG.TXT -->
+  <div class="bench-bottom">
     <div class="card">
       <div class="card-hdr">
         <span class="card-title">DataRefTool (LIVE)</span>
@@ -450,10 +453,9 @@
       <div id="drt-list" class="drt-box"></div>
     </div>
 
-    <!-- Нижній блок: SASLLog.txt -->
-    <div class="card span-all">
+    <div class="card">
       <div class="card-hdr">
-        <span class="card-title" style="color:#cbd5e1;">SASLLog.txt — [INS_PWR] / [INS_SWITCH] / [INS_PPM] / [PU-36]</span>
+        <span class="card-title" style="color:#cbd5e1;">SASLLog.txt — [INS_SWITCH] / [INS_PPM_EDIT] / [PU-36]</span>
         <button id="btn-clear-log" class="btn btn-sm">Очистити</button>
       </div>
       <div id="sasl-log" class="log-box"></div>
@@ -463,19 +465,19 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // =========================================================================
-      // 1. ВБУДОВАНІ .FMS ПЛАНИ
+      // 1. ВБУДОВАНІ .FMS ПЛАНИ (3 МАРШРУТИ + ЗАВАНТАЖЕННЯ ВЛАСНОГО .FMS)
       // =========================================================================
       const BUILTIN_FMS = [
         {
           name: "UKBB-EPWA.fms",
           pts: [
             { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
-            { id: "PIPIV", lat: 50.5667, lon: 29.8833 },
-            { id: "KOROP", lat: 50.8167, lon: 28.5333 },
-            { id: "SLV",   lat: 51.1167, lon: 26.8667 },
-            { id: "USTIL", lat: 50.8500, lon: 24.1500 },
-            { id: "BIGLU", lat: 51.2500, lon: 22.9000 },
-            { id: "BAMSO", lat: 51.7667, lon: 21.8500 },
+            { id: "PIPIV", lat: 50.5783, lon: 30.1233 },
+            { id: "KOROP", lat: 50.8217, lon: 28.9150 },
+            { id: "SLV",   lat: 51.1250, lon: 26.8200 },
+            { id: "USTIL", lat: 50.8583, lon: 24.1617 },
+            { id: "BIGLU", lat: 51.2583, lon: 22.8417 },
+            { id: "BAMSO", lat: 51.7717, lon: 21.8250 },
             { id: "EPWA",  lat: 52.1657, lon: 20.9671 }
           ]
         },
@@ -483,10 +485,23 @@
           name: "UKBB-UKLL.fms",
           pts: [
             { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
-            { id: "PIPIV", lat: 50.5667, lon: 29.8833 },
-            { id: "KOROP", lat: 50.8167, lon: 28.5333 },
-            { id: "SLV",   lat: 50.2800, lon: 26.8600 },
+            { id: "PIPIV", lat: 50.5783, lon: 30.1233 },
+            { id: "KOROP", lat: 50.8217, lon: 28.9150 },
+            { id: "SLV",   lat: 51.1250, lon: 26.8200 },
+            { id: "USTIL", lat: 50.8583, lon: 24.1617 },
             { id: "UKLL",  lat: 49.8125, lon: 23.9561 }
+          ]
+        },
+        {
+          name: "UKBB-LTFM.fms",
+          pts: [
+            { id: "UKBB",  lat: 50.3450, lon: 30.8947 },
+            { id: "BO",    lat: 50.1200, lon: 30.7200 },
+            { id: "UMAN",  lat: 48.7500, lon: 30.2200 },
+            { id: "KRIVO", lat: 47.9200, lon: 30.5100 },
+            { id: "UKOO",  lat: 46.4268, lon: 30.6765 },
+            { id: "BALIK", lat: 43.9500, lon: 29.8500 },
+            { id: "LTFM",  lat: 41.2753, lon: 28.7519 }
           ]
         }
       ];
@@ -512,7 +527,7 @@
 
       const D = {
         power: 0, mode_sw: 0, method_sw: 0, param_sw: 2, ppm_sw: 1,
-        auto_sw: 1, accel: 1, lamp_btn: 0, auto_data: 1, sw_upr: 0,
+        auto_sw: 1, accel: 60, lamp_btn: 0, auto_data: 1, sw_upr: 0,
         l_obogr: 0, l_gotov: 0, l_kv: 0, l_otkaz: 0, l_batar: 0, l_vnim: 0,
         k_vvod: 0, k_izm: 0, k_ost: 0,
         ind_top: "", ind_bot: "", ind_odo: "",
@@ -524,53 +539,29 @@
       };
 
       const S = {
-        ppm: {},
-        route: [],
-        route_s: 0,
-        leg_a: 1,
-        leg_b: 2,
+        ppm: {}, route: [], route_s: 0, leg_a: 1, leg_b: 2,
         dir: { from: null, prev_s_rem: null, plat: null, plon: null, t: null, log_t: -100.0, log_why: null, seq: 0 },
-        direct_to: false,
-        phase: "off",
-        cur_pg: 90.0,
-        now_t: 0.0,
-        gs_now: 0.0,
-        psi_now: 180.0,
-        was_on: false,
-        off_time: null,
-        fault: false,
-        temp_int: 5.0,
-        started: false,
-        ready: false,
-        locked_method: 0,
-        align_t: 0.0,
-        hdg_err0: 0.0,
+        direct_to: false, phase: "off", cur_pg: 90.0, now_t: 0.0, gs_now: 0.0, psi_now: 180.0,
+        was_on: false, off_time: null, fault: false, temp_int: 5.0,
+        started: false, ready: false, locked_method: 0, align_t: 0.0, hdg_err0: 0.0,
         phi0: null, lam0: null, snap_lat: null, snap_lon: null,
-        hdg_set: false, hdg_bias: 0.0,
-        nav_started: false, drift_km: 0.0, drift_dir: 0.0,
-        last_switch_time: -100.0,
-        entry: null,
-        frozen: false, frozen_top: "", frozen_bot: "",
-        live_top: "", live_bot: ""
+        hdg_set: false, hdg_bias: 0.0, nav_started: false, drift_km: 0.0, drift_dir: 0.0,
+        last_switch_time: -100.0, entry: null,
+        frozen: false, frozen_top: "", frozen_bot: "", live_top: "", live_bot: ""
       };
 
       const SIM = {
-        paused: false,
         lat: 50.3450, lon: 30.8947,
         psi_true: 180.0, hpath: 180.0,
-        gs_kmh: 0.0, wind_air_kmh: 35.0, wind_dir: 240.0,
-        amb_temp: 5.0, sim_time: 0.0,
-        warp: 1,
-        ap_on: false,
-        sw_343: 1, // 1 = КУРС, 2 = НАВІГ
-        horiz_on: false,
-        roll_knob_deg: 0.0,
-        bank_deg: 0.0,
-        last_leg_seq: -1,
-        last_use_ins: false,
-        last_dots: 0.0,
-        smooth_dot_rate: 0.0,
-        loc_integral: 0.0,
+        tas_kmh: 0.0, gs_kmh: 0.0, airborne: false,
+        // Вітер — виключно для дисплея УВІ U/δ (нульовий вплив на траєкторію та АП!)
+        wind_display_kmh: 0.0, wind_display_dir: 270.0,
+        amb_temp: 5.0, sim_time: 0.0, warp: 1,
+        ap_on: false, sw_343: 1, horiz_on: false,
+        manual_bank_deg: 0.0, bank_deg: 0.0,
+        // PD фільтр бокового каналу САУ (override-v4.lua)
+        last_leg_seq: -1, last_use_ins: false,
+        last_dots: 0.0, smooth_dot_rate: 0.0,
         track: [{ lat: 50.3450, lon: 30.8947 }]
       };
 
@@ -581,7 +572,7 @@
       // =========================================================================
       // 3. ЛОГУВАННЯ SASLLog.txt
       // =========================================================================
-      function logInfo(msg, level = "INFO") {
+      function logSASL(msg, level = "INFO") {
         const box = document.getElementById("sasl-log");
         if (!box) return;
         const d = document.createElement("div");
@@ -598,6 +589,7 @@
       // =========================================================================
       const rad = d => d * Math.PI / 180.0;
       const deg = r => r * 180.0 / Math.PI;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const norm180 = a => ((a + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
 
       function calc_distance(lat1, lon1, lat2, lon2) {
@@ -620,12 +612,13 @@
         return (deg(Math.atan2(y, x)) + 360.0) % 360.0;
       }
 
+      // Знак Z як у ins_logic / nvpb_fms: Z > 0 => літак ЛІВОРУЧ від ЛЗП (потрібен доворот ПРАВОРУЧ)
       function cross_along(p_lat, p_lon, a_lat, a_lon, brng12_deg) {
         const d13 = calc_distance(a_lat, a_lon, p_lat, p_lon) / K.R_EARTH;
         const brng13 = rad(calc_bearing(a_lat, a_lon, p_lat, p_lon));
         const brng12 = rad(brng12_deg);
         const d_brng = brng12 - brng13;
-        const s = Math.max(-1.0, Math.min(1.0, Math.sin(d13) * Math.sin(d_brng)));
+        const s = clamp(Math.sin(d13) * Math.sin(d_brng), -1.0, 1.0);
         return [Math.asin(s) * K.R_EARTH, Math.atan2(Math.sin(d13) * Math.cos(d_brng), Math.cos(d13)) * K.R_EARTH];
       }
 
@@ -692,8 +685,17 @@
         return (e.sign > 0 ? "+" : "-") + pad.slice(0, 3) + "°" + pad.slice(3, 5) + "." + pad.slice(5, 6) + "'";
       }
 
+      function compassWindHint(dirDeg) {
+        const d = ((dirDeg % 360) + 360) % 360;
+        const labels = [
+          "Пн → Пд", "ПнСх → ПдЗх", "Сх → Зх", "ПдСх → ПнЗх",
+          "Пд → Пн", "ПдЗх → ПнСх", "Зх → Сх", "ПнЗх → ПдСх"
+        ];
+        return labels[Math.round(d / 45) % 8];
+      }
+
       // =========================================================================
-      // 5. МАРШРУТ, ППМ ТА КЛАВІАТУРА УВІ (1:1 З ins_logic-v10.lua)
+      // 5. МАРШРУТ, ППМ ТА КЛАВІАТУРА УВІ (ins_logic-v10.lua)
       // =========================================================================
       function sync_nvpb_if_active() {
         if (D.sw_upr === 1) D.nvpb_wpt = S.leg_b;
@@ -717,8 +719,8 @@
         } else {
           if (s !== old_s) {
             const shift = old_s - s;
-            S.leg_b = Math.max(1, Math.min(S.route.length, S.leg_b + shift));
-            S.leg_a = Math.max(1, Math.min(S.route.length, S.leg_a + shift));
+            S.leg_b = clamp(S.leg_b + shift, 1, S.route.length);
+            S.leg_a = clamp(S.leg_a + shift, 1, S.route.length);
             S.dir.from = null; S.dir.prev_s_rem = null; changed = true;
           }
           if (S.leg_b > S.route.length || S.leg_b < 1) {
@@ -737,7 +739,7 @@
 
       function ins_set_active_wpt(idx) {
         if (!idx || S.route.length < 1) return false;
-        const b = Math.max(1, Math.min(S.route.length, Math.floor(idx)));
+        const b = clamp(Math.floor(idx), 1, S.route.length);
         S.leg_b = b;
         S.leg_a = (b > 1) ? (b - 1) : 1;
         S.last_switch_time = S.now_t;
@@ -750,14 +752,14 @@
         sync_nvpb_if_active();
         const tgt = S.route[S.leg_b - 1];
         const nStr = String(S.route_s + S.leg_b - 1).padStart(2, "0");
-        logInfo(`[INS_DIR] ППМ -> [${nStr}] ${tgt ? tgt.id : "?"} | ${S.direct_to ? "DIRECT-TO (ОТ-ДО 0-" + (S.route_s + S.leg_b - 1) + ")" : "LEG " + (S.route_s + S.leg_a - 1) + "-" + (S.route_s + S.leg_b - 1)}`);
+        logSASL(`[INS_DIR] ППМ -> [${nStr}] ${tgt ? tgt.id : "?"} | ${S.direct_to ? "DIRECT-TO (ОТ-ДО 0-" + (S.route_s + S.leg_b - 1) + ")" : "LEG " + (S.route_s + S.leg_a - 1) + "-" + (S.route_s + S.leg_b - 1)}`);
         return true;
       }
 
       function load_fms_points(pts, filename, resetPos = false) {
         if (!pts || pts.length < 2) {
           D.load_st = 2;
-          logInfo("[INS_FMS] Помилка завантаження: менше 2 точок", "ERR");
+          logSASL("[INS_FMS] Помилка завантаження: менше 2 точок", "ERR");
           return;
         }
         D.hint_lat = pts[0].lat; D.hint_lon = pts[0].lon; D.hint_ok = 1;
@@ -780,7 +782,7 @@
           SIM.track = [{ lat: SIM.lat, lon: SIM.lon }];
         }
         sync_nvpb_if_active();
-        logInfo(`[INS_FMS] Завантажено ${filename}: ${pts.length} точок (ППМ0 ${pts[0].id} .. ППМ ${pts.length - 1} ${pts[pts.length - 1].id})`);
+        logSASL(`[INS_FMS] Завантажено ${filename}: ${pts.length} точок (ППМ0 ${pts[0].id} .. ППМ ${pts.length - 1} ${pts[pts.length - 1].id})`);
       }
 
       function load_selected_fms(resetPos = false) {
@@ -788,11 +790,10 @@
         if (item) load_fms_points(item.pts, item.name, resetPos);
       }
 
-      // Повне скидання в COLD & DARK на стоянці UKBB
-      function resetColdAndDark(quiet = false) {
+      function resetColdAndDark() {
         fmsIndex = 0;
         D.power = 0; D.mode_sw = 0; D.method_sw = 0; D.param_sw = 2; D.ppm_sw = 1;
-        D.auto_sw = 1; D.accel = 1; D.lamp_btn = 0; D.auto_data = 1; D.sw_upr = 0;
+        D.auto_sw = 1; D.accel = 60; D.lamp_btn = 0; D.auto_data = 1; D.sw_upr = 0;
         D.l_obogr = 0; D.l_gotov = 0; D.l_kv = 0; D.l_otkaz = 0; D.l_batar = 0; D.l_vnim = 0;
         D.k_vvod = 0; D.k_izm = 0; D.k_ost = 0;
         D.ind_top = ""; D.ind_bot = ""; D.ind_odo = "";
@@ -807,21 +808,20 @@
         S.dir = { from: null, prev_s_rem: null, plat: null, plon: null, t: null, log_t: -100.0, log_why: null, seq: 0 };
         S.direct_to = false;
 
-        SIM.paused = false;
         SIM.lat = 50.3450; SIM.lon = 30.8947;
         SIM.psi_true = 180.0; SIM.hpath = 180.0;
-        SIM.gs_kmh = 0.0; SIM.amb_temp = 5.0; SIM.warp = 1;
+        SIM.tas_kmh = 0.0; SIM.gs_kmh = 0.0; SIM.airborne = false;
+        SIM.wind_display_kmh = 0.0; SIM.wind_display_dir = 270.0;
+        SIM.amb_temp = 5.0; SIM.warp = 1;
         SIM.ap_on = false; SIM.sw_343 = 1; SIM.horiz_on = false;
-        SIM.roll_knob_deg = 0.0; SIM.bank_deg = 0.0;
+        SIM.manual_bank_deg = 0.0; SIM.bank_deg = 0.0;
         SIM.last_leg_seq = -1; SIM.last_use_ins = false;
-        SIM.last_dots = 0; SIM.smooth_dot_rate = 0; SIM.loc_integral = 0;
+        SIM.last_dots = 0.0; SIM.smooth_dot_rate = 0.0;
         SIM.track = [{ lat: 50.3450, lon: 30.8947 }];
 
         load_selected_fms(true);
         syncBenchUI();
-        if (!quiet) {
-          logInfo("[COLD & DARK] Стоянка UKBB (50°20.7'N 030°53.7'E, Ψ=180°, GS=0, T=+5°C). АЗС ІНС вимкнено.");
-        }
+        logSASL("[COLD & DARK] Стоянка UKBB (50°20.7'N 030°53.7'E, Ψ=180°, TAS=0, T=+5°C). АЗС ІНС вимкнено.");
       }
 
       function sign_of(d) { return (d === 2 || d === 6) ? 1 : ((d === 8 || d === 4) ? -1 : null); }
@@ -861,7 +861,6 @@
             if (e.kind === "lat") { S.phi0 = val; S.snap_lat = SIM.lat; }
             else { S.lam0 = val; S.snap_lon = SIM.lon; }
           } else {
-            // ins_logic-v10.lua: ручна підміна ППМ -> id = "----" + скидання leg_seq для активної ділянки
             const n = D.ppm_sw;
             S.ppm[n] = S.ppm[n] || {};
             S.ppm[n].id = "----";
@@ -873,7 +872,7 @@
               S.dir.seq += 1;
               D.leg_seq = S.dir.seq;
             }
-            logInfo(`[INS_PPM] Ручна підміна ${e.kind.toUpperCase()} ППМ ${n} -> id="----" (leg_seq=${S.dir.seq})`);
+            logSASL(`[INS_PPM_EDIT] Ручна підміна ${e.kind.toUpperCase()} ППМ ${n} -> id="----" (leg_seq=${S.dir.seq})`);
           }
         } else if (e.kind === "hdg") {
           if (e.digits.length !== 5) return;
@@ -892,6 +891,7 @@
           }
           if (isNaN(from) || isNaN(to)) return;
           const ib = to - S.route_s + 1;
+          // РЛЭ 6.12.37 п. К(1)(и): «0» + номер ППМ у польоті = негайний Direct-To від поточного місця (ОТ-ДО 0-N)
           if (from === 0 && to >= 1 && S.gs_now >= 40.0 && S.route[ib - 1]) {
             const fresh = S.dir.t !== null && (S.now_t - S.dir.t) >= 0.0 && (S.now_t - S.dir.t) < 1.0;
             if (fresh) {
@@ -902,7 +902,7 @@
               S.dir.seq += 1; D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
               S.last_switch_time = S.now_t;
               sync_nvpb_if_active();
-              logInfo(`[INS_IZM] Direct-To (РЛЭ К(1)(и)): ОТ-ДО 0-${to} (${S.route[ib - 1].id})`);
+              logSASL(`[INS_IZM] Direct-To (РЛЭ К(1)(и)): ОТ-ДО 0-${to} (${S.route[ib - 1].id})`);
               return;
             }
           }
@@ -913,7 +913,7 @@
             S.dir.seq += 1; D.leg_seq = S.dir.seq; D.leg_a = S.leg_a; D.leg_b = S.leg_b;
             S.last_switch_time = S.now_t;
             sync_nvpb_if_active();
-            logInfo(`[INS_IZM] Зміна маршруту: ОТ-ДО ${from}-${to} (${S.route[ia - 1].id} -> ${S.route[ib - 1].id})`);
+            logSASL(`[INS_IZM] Зміна маршруту: ОТ-ДО ${from}-${to} (${S.route[ia - 1].id} -> ${S.route[ib - 1].id})`);
           }
         }
       }
@@ -946,7 +946,7 @@
         S.fault = false;
         if (K.ENFORCE_5MIN && S.off_time !== null && (now - S.off_time) < K.OFF_WAIT_SEC) {
           S.fault = true;
-          logInfo(`[INS_FAULT] Повторне ввімкнення раніше 5 хв (залишилось ${Math.ceil(K.OFF_WAIT_SEC - (now - S.off_time))} с)!`, "ERR");
+          logSASL(`[INS_FAULT] Повторне ввімкнення раніше 5 хв (залишилось ${Math.ceil(K.OFF_WAIT_SEC - (now - S.off_time))} с)!`, "ERR");
         }
       }
 
@@ -999,69 +999,75 @@
       }
 
       // =========================================================================
-      // 6. ГОЛОВНИЙ ЦИКЛ СИМУЛЯЦІЇ (ins_logic-v10.lua + override-v4.lua)
+      // 6. ГОЛОВНИЙ ЦИКЛ: ЧИСТА КІНЕМАТИКА БЕЗ ВІТРУ + САУ + ins_logic-v10.lua
       // =========================================================================
       function stepSimulation(dtReal) {
-        const dt = SIM.paused ? 0.0 : dtReal * SIM.warp;
+        const dt = dtReal * SIM.warp;
         SIM.sim_time += dt;
         const now = SIM.sim_time;
         S.now_t = now;
-        const dt_eff = SIM.paused ? 0.0 : dtReal * Math.max(1, D.accel);
+        const dt_eff = dtReal * Math.max(1, D.accel);
 
-        // --- САУ Mode 6 (override-v4.lua) ---
+        SIM.airborne = SIM.tas_kmh >= 40.0;
+
+        // 1. Нульовий вплив вітру на політ: літак летить строго по істинному курсу (hpath = psi_true, gs = tas)
+        SIM.gs_kmh = SIM.airborne ? SIM.tas_kmh : 0.0;
+        SIM.hpath = SIM.psi_true;
+
+        // 2. Боковий канал САУ (override-v4.lua):
+        // Z > 0 => ліворуч від ЛЗП => cdi > 0 => перехоплення ПРАВОРУЧ (+angle) => Z -> 0.0 км
         const use_ins = (D.sw_upr === 1) && (D.active === 1);
         const sau_nav = SIM.ap_on && SIM.sw_343 === 2 && SIM.horiz_on && use_ins;
 
         if (SIM.last_leg_seq !== D.leg_seq || SIM.last_use_ins !== use_ins) {
-          SIM.last_dots = 0.0; SIM.smooth_dot_rate = 0.0; SIM.loc_integral = 0.0;
-          SIM.last_leg_seq = D.leg_seq; SIM.last_use_ins = use_ins;
+          SIM.last_dots = D.cdi;
+          SIM.smooth_dot_rate = 0.0;
+          SIM.last_leg_seq = D.leg_seq;
+          SIM.last_use_ins = use_ins;
         }
 
-        let cmd_bank = SIM.roll_knob_deg;
-        if (sau_nav && SIM.gs_kmh >= 40.0) {
-          const dots = D.cdi;
+        let cmd_bank = SIM.manual_bank_deg;
+        if (sau_nav && SIM.airborne) {
+          const dots = D.cdi; // clamp(z * 0.25, -2.5, 2.5)
           const dot_rate = (dt > 0.001) ? (dots - SIM.last_dots) / dt : 0.0;
           SIM.last_dots = dots;
           SIM.smooth_dot_rate = SIM.smooth_dot_rate * 0.85 + dot_rate * 0.15;
-          SIM.loc_integral = Math.max(-1.0, Math.min(1.0, SIM.loc_integral + dots * dt * 0.02));
-          const intercept_deg = Math.max(-35.0, Math.min(35.0, dots * 18.0 + SIM.loc_integral * 6.0));
-          const tgt_trk = (D.zpu + intercept_deg + 360.0) % 360.0;
-          const d_psi = norm180(tgt_trk - SIM.hpath);
-          cmd_bank = Math.max(-25.0, Math.min(25.0, d_psi * 1.15));
+
+          // Позитивний знак (+): Z > 0 (ліворуч) -> target_hdg > zpu (поворот праворуч на ЛЗП)
+          const intercept_deg = clamp(dots * 18.0 + SIM.smooth_dot_rate * 65.0, -35.0, 35.0);
+          const target_hdg = (D.zpu + intercept_deg + 360.0) % 360.0;
+          const d_psi = norm180(target_hdg - SIM.psi_true);
+          cmd_bank = clamp(d_psi * 1.15, -25.0, 25.0);
         } else if (SIM.ap_on && SIM.sw_343 === 1) {
+          // Режим КУРС (стабілізація поточного курсу / крену 0)
           cmd_bank = 0.0;
         }
 
-        const activeWind = (SIM.gs_kmh >= 30.0) ? SIM.wind_air_kmh : 0.0;
-        if (dt > 0) {
+        if (dt > 0 && SIM.airborne) {
           const bdiff = cmd_bank - SIM.bank_deg;
-          SIM.bank_deg += Math.max(-15.0 * dt, Math.min(15.0 * dt, bdiff * Math.min(1.0, dt * 3.0)));
-          const gs_ms = SIM.gs_kmh / 3.6;
-          if (SIM.gs_kmh > 10.0) {
-            const turn_rate = (9.81 * Math.tan(rad(SIM.bank_deg)) / Math.max(40.0, gs_ms)) * (180.0 / Math.PI);
-            SIM.psi_true = (SIM.psi_true + turn_rate * dt + 360.0) % 360.0;
-            const wx = (activeWind / 3.6) * Math.sin(rad((SIM.wind_dir + 180.0) % 360.0));
-            const wy = (activeWind / 3.6) * Math.cos(rad((SIM.wind_dir + 180.0) % 360.0));
-            const vx = gs_ms * Math.sin(rad(SIM.psi_true)) + wx * 0.25;
-            const vy = gs_ms * Math.cos(rad(SIM.psi_true)) + wy * 0.25;
-            SIM.hpath = (deg(Math.atan2(vx, vy)) + 360.0) % 360.0;
-            const dist_km = (SIM.gs_kmh / 3600.0) * dt;
-            SIM.lat += (dist_km * Math.cos(rad(SIM.hpath))) / 111.132;
-            SIM.lon += (dist_km * Math.sin(rad(SIM.hpath))) / (111.132 * Math.max(0.1, Math.cos(rad(SIM.lat))));
-            const lastPt = SIM.track[SIM.track.length - 1];
-            if (!lastPt || calc_distance(lastPt.lat, lastPt.lon, SIM.lat, SIM.lon) >= 1.5) {
-              if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
-            }
-          } else {
-            SIM.hpath = SIM.psi_true;
-            SIM.bank_deg = 0.0;
+          SIM.bank_deg += clamp(bdiff * Math.min(1.0, dt * 3.5), -15.0 * dt, 15.0 * dt);
+          const gs_ms = Math.max(40.0, SIM.gs_kmh / 3.6);
+          const turn_rate = (9.81 * Math.tan(rad(SIM.bank_deg)) / gs_ms) * (180.0 / Math.PI);
+          SIM.psi_true = (SIM.psi_true + turn_rate * dt + 360.0) % 360.0;
+          SIM.hpath = SIM.psi_true;
+
+          const dist_km = (SIM.gs_kmh / 3600.0) * dt;
+          SIM.lat += (dist_km * Math.cos(rad(SIM.psi_true))) / 111.132;
+          SIM.lon += (dist_km * Math.sin(rad(SIM.psi_true))) / (111.132 * Math.max(0.1, Math.cos(rad(SIM.lat))));
+
+          const lastPt = SIM.track[SIM.track.length - 1];
+          if (!lastPt || calc_distance(lastPt.lat, lastPt.lon, SIM.lat, SIM.lon) >= 1.5) {
+            if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
           }
+        } else {
+          SIM.bank_deg = 0.0;
         }
 
-        // --- ІНС (ins_logic-v10.lua) ---
+        // 3. Логіка ІНС (ins_logic-v10.lua)
         const mode = D.mode_sw;
         const powered = (D.power === 1) && mode >= 1;
-        const tlat = SIM.lat, tlon = SIM.lon, psi = SIM.psi_true, hp = SIM.hpath, gs_kmh = SIM.gs_kmh;
+        const tlat = SIM.lat, tlon = SIM.lon, psi = SIM.psi_true, hp = SIM.hpath;
+        const gs_kmh = SIM.gs_kmh;
         S.psi_now = psi; S.gs_now = gs_kmh;
 
         if (!powered) {
@@ -1090,9 +1096,9 @@
 
         if (!S.started && mode >= 2 && !heating && !S.fault) {
           S.started = true; S.ready = false; S.align_t = 0.0;
-          S.locked_method = Math.max(0, Math.min(3, D.method_sw));
+          S.locked_method = clamp(D.method_sw, 0, 3);
           S.hdg_err0 = (Math.random() * 2.0 - 1.0) * 20.0;
-          logInfo(`[INS_ALIGN] Прогрів завершено (+20°C). Старт виставки (метод ${["ОДИН ГИР", "ДВ ГИР", "ЗК", "КВ"][S.locked_method]}).`);
+          logSASL(`[INS_ALIGN] Прогрів завершено (+20°C). Старт виставки (${["ОДИН ГИР", "ДВ ГИР", "ЗК", "КВ"][S.locked_method]}).`);
         }
 
         if (S.started && !S.ready) {
@@ -1109,7 +1115,7 @@
           S.cur_pg = pg_of(S.align_t, total, S.locked_method);
           if (S.align_t >= total && (S.locked_method === 3 || coords_ok) && (S.locked_method !== 2 || S.hdg_set)) {
             S.ready = true;
-            logInfo("[INS_ALIGN] Виставка завершена (ПГ=0, ГОТОВ). Можна перемикати ПУ-36 у НАВИГ.");
+            logSASL("[INS_ALIGN] Виставка завершена (ПГ=0, ГОТОВ). Перемкніть ПУ-36 у НАВИГ.");
           }
         } else if (S.ready) {
           S.cur_pg = 0.0;
@@ -1137,12 +1143,17 @@
           const plat = tlat + elat + dlat, plon = tlon + elon + dlon;
           S.dir.plat = plat; S.dir.plon = plon; S.dir.t = now;
 
+          // U/δ береться виключно з дисплейних повзунків (без впливу на рух літака)
+          const uDisp = (gs_kmh >= 30.0) ? SIM.wind_display_kmh : 0.0;
+          const deltaDisp = SIM.wind_display_dir % 360.0;
+
           nv = {
             plat, plon, w: gs_kmh,
-            drift: (gs_kmh > 30.0) ? norm180(hp - psi) : 0.0,
+            drift: 0.0, // нульовий кут зносу (вітер відключено від фізики)
             hdg: psi + S.hdg_bias,
-            u: activeWind, delta: SIM.wind_dir,
-            vn: gs_kmh * Math.cos(rad(hp)), ve: gs_kmh * Math.sin(rad(hp)),
+            u: uDisp, delta: deltaDisp,
+            vn: gs_kmh * Math.cos(rad(hp)),
+            ve: gs_kmh * Math.sin(rad(hp)),
             leg: false
           };
 
@@ -1166,14 +1177,14 @@
               S.dir.seq += 1; D.leg_seq = S.dir.seq; S.last_switch_time = now;
               sync_nvpb_if_active();
               const next_id = S.route[S.leg_b - 1] ? S.route[S.leg_b - 1].id : "?";
-              logInfo(`[INS_SWITCH] ${reason} (${was_dir ? "DIR" : "LEG"}): ${old_a}->${old_b} (${old_id}) => ${S.leg_a}->${S.leg_b} (${next_id}) | dist=${lg.dist_to_b.toFixed(2)}km z=${lg.z >= 0 ? "+" : ""}${lg.z.toFixed(2)}km t_go=${lg.t_go.toFixed(1)}s`);
+              logSASL(`[INS_SWITCH] ${reason} (${was_dir ? "DIR" : "LEG"}): ${old_a}->${old_b} (${old_id}) => ${S.leg_a}->${S.leg_b} (${next_id}) | dist=${lg.dist_to_b.toFixed(2)}km z=${lg.z >= 0 ? "+" : ""}${lg.z.toFixed(2)}km t_go=${lg.t_go.toFixed(1)}s`);
               lg = calc_leg(plat, plon, gs_kmh);
               has_next = (S.route[S.leg_b] != null);
             } else if (has_next && !base_ok && (normal_switch || fallback_switch || lg.dist_to_b <= 20.0)) {
               const why = !auto ? "manual_mode(auto_sw=0)" : (gs_kmh < 40.0 ? `low_gs(${gs_kmh.toFixed(0)})` : "cooldown");
               if (why !== S.dir.log_why || (now - S.dir.log_t) >= 5.0) {
                 S.dir.log_why = why; S.dir.log_t = now;
-                logInfo(`[INS_SWITCH_BLOCK] ${why} | leg=${S.leg_a}->${S.leg_b} (${lg.b.id}) dist=${lg.dist_to_b.toFixed(2)}km z=${lg.z.toFixed(2)}km`, "WARN");
+                logSASL(`[INS_SWITCH_BLOCK] ${why} | leg=${S.leg_a}->${S.leg_b} (${lg.b.id}) dist=${lg.dist_to_b.toFixed(2)}km`, "WARN");
               }
             }
             S.dir.prev_s_rem = lg.s_along_rem;
@@ -1189,7 +1200,7 @@
             nv.pu = ((hp - cur_zks + lg.brng12) % 360.0 + 360.0) % 360.0;
             nv.s = Math.max(0.0, lg.s_ost); nv.t = Math.max(0.0, lg.t_go); nv.z = lg.z;
 
-            D.active = 1; D.cdi = Math.max(-2.5, Math.min(2.5, lg.z * 0.25));
+            D.active = 1; D.cdi = clamp(lg.z * 0.25, -2.5, 2.5);
             D.zpu = cur_zks; D.z = lg.z; D.dist = Math.max(0.0, lg.s_ost);
             D.num = S.route_s + S.leg_b - 1; D.name = lg.b.id || "";
             D.wlat = lg.b.lat; D.wlon = lg.b.lon;
@@ -1253,18 +1264,18 @@
       const saslCanvas = document.getElementById("sasl-canvas");
       const ctx = saslCanvas.getContext("2d");
 
-      const C_BG     = "rgba(28,28,33,0.98)";
-      const C_TXT    = "rgb(235,235,235)";
-      const C_MUTED  = "rgb(140,140,148)";
-      const C_OFF    = "rgb(66,66,71)";
-      const C_BTN    = "rgb(82,82,92)";
-      const C_ON     = "rgb(51,166,64)";
-      const C_TITLE  = "rgb(255,209,51)";
-      const C_DISP   = "rgb(5,26,8)";
-      const C_DTXT   = "rgb(89,255,89)";
-      const C_DARK   = "rgb(41,41,46)";
-      const C_CYAN   = "rgb(77,217,255)";
-      const C_BORDER = "rgb(77,77,89)";
+      const C_BG     = "#1c1c21";
+      const C_TXT    = "#ebebeb";
+      const C_MUTED  = "#8c8c94";
+      const C_OFF    = "#424247";
+      const C_BTN    = "#52525c";
+      const C_ON     = "#33a640";
+      const C_TITLE  = "#ffd133";
+      const C_DISP   = "#051a08";
+      const C_DTXT   = "#59ff59";
+      const C_DARK   = "#29292e";
+      const C_CYAN   = "#4dd9ff";
+      const C_BORDER = "#4d4d59";
 
       const zones = [];
       const addZ = (x, y, w, h, label, colfn, down, up, size = 13) => zones.push({ x, y, w, h, label, colfn, down, up, size });
@@ -1272,17 +1283,13 @@
 
       ["ОТКЛ", "ОБОГР", "ВЫСТ", "НАВИГ"].forEach((lbl, i) => addZ(15 + i * 78, 462, 74, 28, lbl, sel("mode_sw", i), () => {
         D.mode_sw = i;
-        if (i >= 1 && D.power === 0) {
-          logInfo("[INS_PWR] АЗС/ВГ-3Б вимкнено (power=0) — увімкніть «⚡ Живлення ІНС» на стенді нижче", "WARN");
-        }
+        if (i >= 1 && D.power === 0) logSASL("[INS_PWR] АЗС/ВГ-3Б вимкнено (power=0) — увімкніть «⚡ АЗС Живлення»", "WARN");
       }));
       ["ОДИН ГИР", "ДВ ГИР", "ЗК", "КВ"].forEach((lbl, i) => addZ(15 + i * 78, 404, 74, 28, lbl, sel("method_sw", i), () => { D.method_sw = i; }));
 
       addZ(15, 368, 150, 28, "КОНТР ЛАМП", () => D.lamp_btn === 1 ? C_ON : C_BTN, () => {
         D.lamp_btn = 1;
-        if (D.power === 0 || D.mode_sw === 0) {
-          logInfo("[PU-36] КОНТР ЛАМП не працює без живлення або в ОТКЛ (РЛЭ 6.12.37 п.Д.3)", "WARN");
-        }
+        if (D.power === 0 || D.mode_sw === 0) logSASL("[PU-36] КОНТР ЛАМП не працює без живлення або в ОТКЛ (РЛЭ 6.12.37 п.Д.3)", "WARN");
       }, () => { D.lamp_btn = 0; });
 
       [1, 10, 60, 600].forEach((v, i) => addZ(15 + i * 78, 312, 74, 28, "x" + v, sel("accel", v), () => { D.accel = v; }));
@@ -1290,19 +1297,19 @@
         D.power = 1;
         if (D.mode_sw < 2) D.mode_sw = 2;
         S.temp_int = K.T_OPER;
-        if (!S.started) { S.locked_method = Math.max(0, Math.min(3, D.method_sw)); S.started = true; S.hdg_err0 = 0; }
+        if (!S.started) { S.locked_method = clamp(D.method_sw, 0, 3); S.started = true; S.hdg_err0 = 0; }
         S.phi0 = SIM.lat; S.lam0 = SIM.lon; S.snap_lat = SIM.lat; S.snap_lon = SIM.lon;
         S.hdg_set = true; S.hdg_bias = 0; S.align_t = K.TOTAL_SEC[S.locked_method] || K.TOTAL_SEC[0];
         S.ready = true; S.fault = false;
         syncBenchUI();
-        logInfo("[INS_DEBUG] Живлення увімкнено, миттєва виставка виконана (ПГ=0, ГОТОВ).");
+        logSASL("[INS_DEBUG] Живлення увімкнено, миттєва виставка виконана (ПГ=0, ГОТОВ).");
       }, null, 12);
       addZ(245, 276, 82, 28, () => D.auto_data === 1 ? "АВТО:ТАК" : "АВТО:НІ", () => D.auto_data === 1 ? C_ON : C_OFF, () => { D.auto_data = D.auto_data === 1 ? 0 : 1; }, null, 12);
       addZ(15, 15, 150, 28, "ІНС ФМС (Reload)", () => "#4073a6", () => { list_scroll = 0; load_selected_fms(false); }, null, 12);
       addZ(175, 15, 152, 28, "СБРОС ОТКАЗА", () => C_BTN, () => {
         const wait_inhibit = K.ENFORCE_5MIN && S.off_time !== null && (S.now_t - S.off_time) < K.OFF_WAIT_SEC;
-        if (S.gs_now < 30.0 && !wait_inhibit) { S.fault = false; logInfo("[INS] СБРОС ОТКАЗА виконано."); }
-        else logInfo("[INS] СБРОС ОТКАЗА заблоковано (у польоті або не минуло 5 хв).", "WARN");
+        if (S.gs_now < 30.0 && !wait_inhibit) { S.fault = false; logSASL("[INS] СБРОС ОТКАЗА виконано."); }
+        else logSASL("[INS] СБРОС ОТКАЗА заблоковано (у польоті або не минуло 5 хв).", "WARN");
       }, null, 12);
 
       ["φ/λ", "ППМ", "ИК/ПГ", "W/УС", "ЗПУ/ПУ", "S/T", "S/Z", "U/δ", "VN/VE", "ΔS/ΔZ"].forEach((lbl, i) => {
@@ -1322,14 +1329,14 @@
       addZ(535, 135, 145, 34, "ОСТ ИНДИКАЦИИ", () => D.k_ost === 1 ? "#e6b31a" : C_BTN, key_ost, null, 12);
       addZ(535, 95, 145, 34, "ИЗМ МАРШРУТА", () => D.k_izm === 1 ? "#e6b31a" : C_BTN, key_izm, null, 12);
 
-      const sy = (y, h = 0) => BASE_H - y - h;
-      const drawRect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, sy(y, h), w, h); };
-      const drawFrame = (x, y, w, h, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, sy(y, h) + 0.5, w - 1, h - 1); };
-      const drawLine = (x1, y1, x2, y2, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, sy(y1)); ctx.lineTo(x2, sy(y2)); ctx.stroke(); };
+      const cy = y => BASE_H - y;
+      const drawRect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, BASE_H - y - h, w, h); };
+      const drawFrame = (x, y, w, h, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, BASE_H - y - h + 0.5, w - 1, h - 1); };
+      const drawLine = (x1, y1, x2, y2, stroke) => { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, cy(y1)); ctx.lineTo(x2, cy(y2)); ctx.stroke(); };
       const drawText = (x, y, text, size = 13, color = C_TXT, align = "left") => {
-        ctx.fillStyle = color; ctx.font = `${size}px 'Ubuntu Mono', monospace`;
+        ctx.fillStyle = color; ctx.font = `${size}px 'Ubuntu Mono', Consolas, monospace`;
         ctx.textAlign = align; ctx.textBaseline = "alphabetic";
-        ctx.fillText(String(text), x, sy(y));
+        ctx.fillText(String(text), x, cy(y));
       };
       const drawButton = (x, y, w, h, text, col, tcol = C_TXT, fsize = 13) => {
         drawRect(x, y, w, h, col); drawFrame(x, y, w, h, "rgba(0,0,0,0.8)");
@@ -1343,15 +1350,9 @@
       const stateNames = ["ВИКЛ", "ПРОГРІВ (ОБОГР)", "ВИСТАВКА", "ГОТОВ", "НАВІГАЦІЯ", "КУРСОВЕРТИКАЛЬ"];
       const loadNames  = ["", "маршрут завантажено", "ПОМИЛКА: нема файлу", "ІНС вимкнена: записано підказку"];
 
-      function resizePanelCanvas() {
-        const dpr = window.devicePixelRatio || 1;
-        const w = Math.floor(BASE_W * ui_scale);
-        const h = Math.floor(BASE_H * ui_scale);
-        saslCanvas.style.width = w + "px";
-        saslCanvas.style.height = h + "px";
-        saslCanvas.width = Math.floor(w * dpr);
-        saslCanvas.height = Math.floor(h * dpr);
-        ctx.setTransform((w * dpr) / BASE_W, 0, 0, (h * dpr) / BASE_H, 0, 0);
+      function applyCanvasScale() {
+        saslCanvas.style.width = Math.floor(BASE_W * ui_scale) + "px";
+        saslCanvas.style.height = Math.floor(BASE_H * ui_scale) + "px";
       }
 
       function renderPanel() {
@@ -1365,9 +1366,9 @@
         drawButton(535, BASE_H - 33, 85, 25, D.sw_upr === 1 ? "УПР: ІНС" : "УПР: УВК", D.sw_upr === 1 ? C_ON : "#996626", C_TXT, 12);
 
         drawText(865, BASE_H - 26, "SCALE UI:", 13, C_MUTED);
-        drawButton(930, BASE_H - 33, 26, 25, "-", "#4d4d59", C_TXT, 14);
-        drawButton(960, BASE_H - 33, 26, 25, "+", "#4d4d59", C_TXT, 14);
-        drawButton(992, BASE_H - 33, 45, 25, "POP", "#4d4d59", C_TXT, 12);
+        drawButton(930, BASE_H - 33, 26, 25, "-", C_BORDER, C_TXT, 14);
+        drawButton(960, BASE_H - 33, 26, 25, "+", C_BORDER, C_TXT, 14);
+        drawButton(992, BASE_H - 33, 45, 25, "POP", C_BORDER, C_TXT, 12);
 
         drawRect(BASE_W - 38, BASE_H - 33, 28, 25, "rgba(204,51,51,0.85)");
         drawFrame(BASE_W - 38, BASE_H - 33, 28, 25, "rgba(0,0,0,0.8)");
@@ -1408,7 +1409,7 @@
         if (D.active === 1) {
           const dir_tag = S.direct_to ? " [DIR]" : "";
           drawText(25, st_y + st_h - 176, `→ ЦІЛЬ: ППМ ${D.num} (${D.name})${dir_tag}`, 13, C_DTXT);
-          drawText(25, st_y + st_h - 198, `S=${Math.round(D.dist)} км   ЗПУ=${String(Math.round(D.zpu) % 360).padStart(3, "0")}°   Z=${D.z >= 0 ? "+" : ""}${D.z.toFixed(1)} км`, 12, C_DTXT);
+          drawText(25, st_y + st_h - 198, `S=${Math.round(D.dist)} км  ЗПУ=${String(Math.round(D.zpu) % 360).padStart(3, "0")}°  Z=${D.z >= 0 ? "+" : ""}${D.z.toFixed(1)} км`, 12, C_DTXT);
         } else if (D.count > 0) {
           drawText(25, st_y + st_h - 176, `→ ЦІЛЬ (план): ППМ ${D.num} (${D.name})`, 13, "#ffe04d");
           drawText(25, st_y + st_h - 198, "Ведення по ЛЗП очікує режим НАВИГ", 12, C_MUTED);
@@ -1530,25 +1531,30 @@
       }
 
       // =========================================================================
-      // 8. 3D-ЕКРАНИ, МІНІ-МАПА, ЧЕК-ЛИСТ ТА DATAREFTOOL
+      // 8. 3D-ЕКРАНИ, МІНІ-МАПА (ВСІ ЛІНІЇ СУЦІЛЬНІ), ЧЕК-ЛИСТ ТА DATAREFTOOL
       // =========================================================================
       function render3DScreens() {
         const c1 = document.getElementById("screen-main").getContext("2d");
         c1.fillStyle = "#000"; c1.fillRect(0, 0, 256, 128);
-        c1.fillStyle = "#ff2b2b"; c1.font = "bold 30px 'Ubuntu Mono', monospace";
+        c1.fillStyle = "#59ff59"; c1.font = "bold 28px 'Ubuntu Mono', monospace";
         c1.textAlign = "left"; c1.textBaseline = "middle";
-        c1.shadowColor = "rgba(255,40,40,0.65)"; c1.shadowBlur = 8;
+        c1.shadowColor = "rgba(89,255,89,0.55)"; c1.shadowBlur = 8;
         c1.fillText(D.ind_top, 14, 38);
         c1.fillText(D.ind_bot, 14, 92);
         c1.shadowBlur = 0;
 
         const c2 = document.getElementById("screen-small").getContext("2d");
         c2.fillStyle = "#000"; c2.fillRect(0, 0, 150, 50);
-        c2.fillStyle = "#ff2b2b"; c2.font = "bold 28px 'Ubuntu Mono', monospace";
-        c2.textAlign = "center"; c2.textBaseline = "middle";
-        c2.shadowColor = "rgba(255,40,40,0.65)"; c2.shadowBlur = 8;
-        c2.fillText(D.ind_odo, 75, 26);
+        c2.fillStyle = "#59ff59"; c2.font = "bold 22px 'Ubuntu Mono', monospace";
+        c2.textAlign = "left"; c2.textBaseline = "middle";
+        c2.shadowColor = "rgba(89,255,89,0.55)"; c2.shadowBlur = 6;
+        c2.fillText(D.ind_odo || "---", 10, 26);
         c2.shadowBlur = 0;
+        c2.font = "bold 10px 'Ubuntu Mono', monospace";
+        c2.fillStyle = D.l_vnim === 1 ? "#ffb31a" : "#2d333b";
+        c2.fillText("ВНИМ", 98, 16);
+        c2.fillStyle = D.smena_lzp === 1 ? "#59ff59" : "#2d333b";
+        c2.fillText("СМЕНА", 98, 35);
       }
 
       function renderMiniMap() {
@@ -1564,66 +1570,91 @@
         g.fillStyle = "#090c10"; g.fillRect(0, 0, W, H);
         if (S.route.length === 0) return;
 
+        // Гарантовано СУЦІЛЬНІ лінії по всій міні-мапі (жодного пунктиру!)
+        g.setLineDash([]);
+
         let minLat = SIM.lat, maxLat = SIM.lat, minLon = SIM.lon, maxLon = SIM.lon;
         S.route.forEach(p => {
           if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat;
           if (p.lon < minLon) minLon = p.lon; if (p.lon > maxLon) maxLon = p.lon;
         });
-        const padLat = Math.max(0.25, (maxLat - minLat) * 0.2);
-        const padLon = Math.max(0.35, (maxLon - minLon) * 0.2);
+        const padLat = Math.max(0.28, (maxLat - minLat) * 0.25);
+        const padLon = Math.max(0.38, (maxLon - minLon) * 0.25);
         minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
 
         const proj = (lat, lon) => [
-          ((lon - minLon) / (maxLon - minLon)) * (W - 24) + 12,
-          H - (((lat - minLat) / (maxLat - minLat)) * (H - 24) + 12)
+          ((lon - minLon) / (maxLon - minLon)) * (W - 34) + 16,
+          H - (((lat - minLat) / (maxLat - minLat)) * (H - 42) + 16)
         ];
 
-        // 1. Лінія всього маршруту
-        g.strokeStyle = "#38bdf8"; g.lineWidth = 1.25; g.beginPath();
+        // 1. Плановий маршрут: суцільна сіра лінія
+        g.setLineDash([]);
+        g.strokeStyle = "#64748b";
+        g.lineWidth = 1.8;
+        g.beginPath();
         S.route.forEach((p, idx) => { const [x, y] = proj(p.lat, p.lon); idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y); });
         g.stroke();
 
-        // 2. Активна ЛЗП (зелена) або Direct-To (бірюзовий пунктир)
+        // 2. Активна ЛЗП: суцільна яскраво-зелена (штатна) або суцільна яскраво-блакитна (Direct-To)
+        g.setLineDash([]);
         if (S.direct_to && S.dir.from && S.route[S.leg_b - 1]) {
           const [x1, y1] = proj(S.dir.from.lat, S.dir.from.lon);
           const [x2, y2] = proj(S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          g.save(); g.setLineDash([5, 4]); g.strokeStyle = "#22d3ee"; g.lineWidth = 2.2;
-          g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.restore();
+          g.strokeStyle = "#38bdf8";
+          g.lineWidth = 2.8;
+          g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
         } else if (S.route[S.leg_a - 1] && S.route[S.leg_b - 1]) {
           const [x1, y1] = proj(S.route[S.leg_a - 1].lat, S.route[S.leg_a - 1].lon);
           const [x2, y2] = proj(S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          g.strokeStyle = "#4ade80"; g.lineWidth = 2.2;
+          g.strokeStyle = "#4ade80";
+          g.lineWidth = 2.8;
           g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
         }
 
-        // 3. Неперервний трек літака від точки вильоту до поточної позиції
+        // 3. Фактичний трек літака: суцільна жовто-помаранчева лінія від вильоту UKBB до поточної позиції
         if (SIM.track.length >= 1) {
-          g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8; g.beginPath();
-          SIM.track.forEach((p, idx) => {
-            const [x, y] = proj(p.lat, p.lon);
-            if (idx === 0) g.moveTo(x, y); else g.lineTo(x, y);
-          });
+          g.setLineDash([]);
+          g.strokeStyle = "#f59e0b";
+          g.lineWidth = 2.2;
+          g.beginPath();
+          SIM.track.forEach((p, idx) => { const [x, y] = proj(p.lat, p.lon); idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y); });
           const [cx, cy] = proj(SIM.lat, SIM.lon);
           g.lineTo(cx, cy);
           g.stroke();
         }
 
-        // 4. Точки ППМ (тільки короткі назви, БЕЗ номерів у дужках [])
-        g.font = "10px 'Ubuntu Mono', monospace";
+        // 4. Точки ППМ: лише чисті назви без дужок [00]
+        g.font = "11px 'Ubuntu Mono', monospace";
+        g.textAlign = "left";
+        g.textBaseline = "alphabetic";
         S.route.forEach((p, idx) => {
           const [x, y] = proj(p.lat, p.lon);
           const isDest = (idx + 1 === S.leg_b);
-          g.fillStyle = isDest ? "#59ff59" : "#94a3b8";
-          g.beginPath(); g.arc(x, y, isDest ? 4 : 2.5, 0, Math.PI * 2); g.fill();
-          g.fillText(p.id, x + 5, y - 4);
+          g.fillStyle = isDest ? "#4ade80" : "#cbd5e1";
+          g.beginPath(); g.arc(x, y, isDest ? 4.2 : 2.8, 0, Math.PI * 2); g.fill();
+          g.fillText(p.id, x + 6, y - 4);
         });
 
-        // 5. Трикутник літака
+        // 5. Значок літака
         const [ax, ay] = proj(SIM.lat, SIM.lon);
         g.save(); g.translate(ax, ay); g.rotate(rad(SIM.psi_true));
         g.fillStyle = "#ffd133";
-        g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 6); g.lineTo(0, 3); g.lineTo(-5, 6); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(0, -8); g.lineTo(5.5, 6); g.lineTo(0, 3); g.lineTo(-5.5, 6); g.closePath(); g.fill();
         g.restore();
+
+        // 6. Компактний індикатор вітру УВІ у правому верхньому куті (не перекриває ППМ)
+        const bx = W - 82, by = 6, bw = 76, bh = 30;
+        g.fillStyle = "rgba(15, 23, 42, 0.85)";
+        g.strokeStyle = "#334155";
+        g.lineWidth = 1;
+        g.fillRect(bx, by, bw, bh);
+        g.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+        g.font = "10px 'Ubuntu Mono', monospace";
+        g.textAlign = "left";
+        g.fillStyle = "#94a3b8";
+        g.fillText(`U:${String(Math.round(SIM.wind_display_kmh)).padStart(3, " ")}`, bx + 6, by + 12);
+        g.fillStyle = SIM.wind_display_kmh >= 40 ? "#6ee7b7" : "#64748b";
+        g.fillText(`δ:${SIM.wind_display_kmh >= 40 ? String(Math.round(SIM.wind_display_dir) % 360).padStart(3, "0") + "°" : "---"}`, bx + 6, by + 24);
 
         document.getElementById("map-leg-lbl").textContent = "ОТ-ДО " + (D.ind_odo || "---");
       }
@@ -1633,7 +1664,7 @@
         const s2 = s1 && D.mode_sw >= 1 && S.temp_int >= K.T_OPER;
         const s3 = s1 && S.ready;
         const s4 = s1 && S.phase === "nav";
-        const s5 = SIM.gs_kmh >= 200.0;
+        const s5 = SIM.airborne;
         const s6 = s4 && s5 && D.sw_upr === 1 && SIM.ap_on && SIM.sw_343 === 2 && SIM.horiz_on;
         [s1, s2, s3, s4, s5, s6].forEach((ok, idx) => {
           const el = document.getElementById("chk-" + (idx + 1));
@@ -1643,7 +1674,6 @@
         const drt = [
           ["ins/power", D.power],
           ["ins/state / pg", `${D.state} / ${D.pg}`],
-          ["temp_int", `+${S.temp_int.toFixed(1)}°C`],
           ["ins/active", D.active],
           ["ins/leg_a / leg_b", `${D.leg_a} / ${D.leg_b}`],
           ["ins/leg_seq", D.leg_seq],
@@ -1651,15 +1681,17 @@
           ["ins/wpt_name", D.name || '""'],
           ["ins/zpu_out", `${D.zpu.toFixed(1)}°`],
           ["ins/z_dev_out", `${D.z >= 0 ? "+" : ""}${D.z.toFixed(2)} км`],
-          ["ins/dist_out", `${D.dist.toFixed(1)} км`],
-          ["ins/lamp_test_btn", D.lamp_btn]
+          ["ins/cdi_out", D.cdi.toFixed(2)],
+          ["hpath / psi", `${SIM.hpath.toFixed(1)}° / ${SIM.psi_true.toFixed(1)}°`],
+          ["UVI wind U / δ", `${Math.round(SIM.wind_display_kmh)} / ${SIM.wind_display_kmh >= 40 ? Math.round(SIM.wind_display_dir) + "°" : "---"}`]
         ];
         document.getElementById("drt-list").innerHTML = drt.map(([k, v]) =>
           `<div class="drt-row"><span class="drt-k">${k}</span><span class="drt-v">${v}</span></div>`
         ).join("");
 
+        document.getElementById("lbl-kinematics").textContent =
+          `W=${Math.round(SIM.gs_kmh)} | Ψ=${String(Math.round(SIM.psi_true) % 360).padStart(3, "0")}° | Z=${D.z >= 0 ? "+" : ""}${D.z.toFixed(1)}`;
         document.getElementById("lbl-bank").textContent = `${SIM.bank_deg.toFixed(1)}°`;
-        document.getElementById("lbl-psi").textContent = `${String(Math.round(SIM.psi_true) % 360).padStart(3, "0")}°`;
         document.getElementById("lbl-temp").textContent = `+${S.temp_int.toFixed(1)}°C`;
 
         const sauBadge = document.getElementById("sau-mode-badge");
@@ -1673,7 +1705,7 @@
       }
 
       // =========================================================================
-      // 9. POINTER EVENTS НА CANVAS (БЕЗ setPointerCapture І БЕЗ preventDefault!)
+      // 9. POINTER EVENTS НА CANVAS (БЕЗ setPointerCapture І БЕЗ preventDefault)
       // =========================================================================
       let heldZone = null;
 
@@ -1700,15 +1732,15 @@
         if (inRect(x, y, 535, BASE_H - 33, 85, 25)) {
           D.sw_upr = D.sw_upr === 1 ? 0 : 1;
           syncBenchUI();
-          logInfo(`[УПР] -> ${D.sw_upr === 1 ? "ІНС" : "УВК"}`);
+          logSASL(`[УПР] -> ${D.sw_upr === 1 ? "ІНС" : "УВК"}`);
           return;
         }
-        if (inRect(x, y, 930, BASE_H - 33, 26, 25)) { ui_scale = Math.max(0.6, +(ui_scale - 0.1).toFixed(2)); resizePanelCanvas(); return; }
-        if (inRect(x, y, 960, BASE_H - 33, 26, 25)) { ui_scale = Math.min(1.8, +(ui_scale + 0.1).toFixed(2)); resizePanelCanvas(); return; }
+        if (inRect(x, y, 930, BASE_H - 33, 26, 25)) { ui_scale = Math.max(0.6, +(ui_scale - 0.1).toFixed(2)); applyCanvasScale(); return; }
+        if (inRect(x, y, 960, BASE_H - 33, 26, 25)) { ui_scale = Math.min(1.6, +(ui_scale + 0.1).toFixed(2)); applyCanvasScale(); return; }
 
         if (inRect(x, y, 705, 510, 24, 24)) { fmsIndex = (fmsIndex - 1 + BUILTIN_FMS.length) % BUILTIN_FMS.length; return; }
         if (inRect(x, y, 965, 510, 24, 24)) { fmsIndex = (fmsIndex + 1) % BUILTIN_FMS.length; return; }
-        if (inRect(x, y, 998, 510, 127, 24)) { list_scroll = 0; load_selected_fms(false); return; }
+        if (inRect(x, y, 998, 510, 127, 24)) { list_scroll = 0; load_selected_fms(!SIM.airborne); return; }
 
         const max_scroll = Math.max(0, S.route.length - MAX_VISIBLE_ROWS);
         if (inRect(x, y, 1015, 477, 50, 22)) { list_scroll = Math.max(0, list_scroll - 1); return; }
@@ -1743,42 +1775,55 @@
       }, { passive: false });
 
       // =========================================================================
-      // 10. КЕРУВАННЯ ТЕСТОВИМ СТЕНДОМ
+      // 10. КЕРУВАННЯ СТЕНДОМ
       // =========================================================================
       function syncBenchUI() {
         const pwrBtn = document.getElementById("btn-power");
-        pwrBtn.textContent = D.power === 1 ? "⚡ Живлення ІНС (АЗС/ВГ-3Б): УВІМК" : "⚡ Живлення ІНС (АЗС/ВГ-3Б): ВИМК";
+        pwrBtn.textContent = D.power === 1 ? "⚡ АЗС Живлення (ВГ-3Б): ВКЛ" : "⚡ АЗС Живлення (ВГ-3Б): ВИМК";
         pwrBtn.className = D.power === 1 ? "btn btn-green" : "btn btn-red";
 
         const toBtn = document.getElementById("btn-takeoff");
-        toBtn.textContent = SIM.gs_kmh > 10 ? "🛬 На стоянку (0 км/год)" : "🛫 Зліт (780 км/год)";
-        toBtn.className = SIM.gs_kmh > 10 ? "btn btn-amber" : "btn btn-blue";
-
-        const pBtn = document.getElementById("btn-pause");
-        pBtn.textContent = SIM.paused ? "⏸ Пауза" : "▶ Старт";
-        pBtn.className = SIM.paused ? "btn btn-amber" : "btn btn-green";
+        toBtn.textContent = SIM.tas_kmh >= 40 ? "🛬 На стоянку (0 км/год)" : "🛫 Зліт (750 км/год)";
+        toBtn.className = SIM.tas_kmh >= 40 ? "btn btn-amber" : "btn btn-blue";
 
         const apBtn = document.getElementById("btn-ap");
-        apBtn.textContent = SIM.ap_on ? "АП: УВІМК" : "АП: ВИМК";
+        apBtn.textContent = SIM.ap_on ? "АП: ВКЛ" : "АП: ВИМК";
         apBtn.className = SIM.ap_on ? "btn btn-green" : "btn";
 
         const s343 = document.getElementById("btn-343");
-        s343.textContent = SIM.sw_343 === 2 ? "343: НАВІГ (2)" : "343: КУРС (1)";
+        s343.textContent = SIM.sw_343 === 2 ? "343: 2 (НАВІГ)" : "343: 1 (КУРС)";
         s343.className = SIM.sw_343 === 2 ? "btn btn-blue" : "btn";
 
         const hBtn = document.getElementById("btn-horiz");
-        hBtn.textContent = SIM.horiz_on ? "ГОРИЗ: УВІМК" : "ГОРИЗ: ВИМК";
+        hBtn.textContent = SIM.horiz_on ? "ГОРИЗОНТ: ВКЛ" : "ГОРИЗОНТ: ВИМК";
         hBtn.className = SIM.horiz_on ? "btn btn-green" : "btn";
 
         const uBtn = document.getElementById("btn-upr-bench");
-        uBtn.textContent = D.sw_upr === 1 ? "УПР: ІНС (И-11)" : "УПР: УВК (НВ-ПБ)";
+        uBtn.textContent = D.sw_upr === 1 ? "УПР: ІНС" : "УПР: УВК";
         uBtn.className = D.sw_upr === 1 ? "btn btn-green" : "btn";
 
-        document.getElementById("sl-gs").value = SIM.gs_kmh;
-        document.getElementById("val-gs").textContent = `${SIM.gs_kmh} км/ч`;
-        document.getElementById("sl-roll").value = SIM.roll_knob_deg;
-        document.getElementById("val-roll").textContent = `${SIM.roll_knob_deg}°`;
-        document.getElementById("val-warp").textContent = "x" + SIM.warp;
+        document.getElementById("sl-tas").value = SIM.tas_kmh;
+        document.getElementById("val-tas").textContent = `${Math.round(SIM.tas_kmh)} км/год`;
+
+        document.getElementById("sl-manual-bank").value = SIM.manual_bank_deg;
+        document.getElementById("val-manual-bank").textContent = `${SIM.manual_bank_deg > 0 ? "+" : ""}${Math.round(SIM.manual_bank_deg)}°`;
+
+        document.getElementById("sl-wind-spd").value = SIM.wind_display_kmh;
+        document.getElementById("val-wind-spd").textContent = `${Math.round(SIM.wind_display_kmh)} км/год`;
+        const noteEl = document.getElementById("wind-rle-note");
+        if (SIM.wind_display_kmh < 40) {
+          noteEl.textContent = "Вплив вітру на траєкторію та АП відключено (УС=0°). При U < 40 км/год напрямок δ приховано на УВІ за РЛЭ.";
+          noteEl.className = "sl-note sl-note-warn";
+        } else {
+          noteEl.textContent = "Вплив вітру на траєкторію та АП відключено (УС=0°). На УВІ U/δ індикується U та δ.";
+          noteEl.className = "sl-note";
+        }
+
+        const dirInt = Math.round(SIM.wind_display_dir) % 360;
+        document.getElementById("sl-wind-dir").value = SIM.wind_display_dir;
+        document.getElementById("val-wind-dir").textContent = `${String(dirInt).padStart(3, "0")}° (${compassWindHint(dirInt)})`;
+        document.getElementById("wind-arrow-icon").style.transform = `rotate(${dirInt}deg)`;
+
         document.querySelectorAll(".warp-btn").forEach(b => {
           b.className = Number(b.dataset.warp) === SIM.warp ? "btn btn-sm btn-green warp-btn" : "btn btn-sm warp-btn";
         });
@@ -1787,87 +1832,82 @@
       document.getElementById("btn-power").addEventListener("click", () => {
         D.power = D.power === 1 ? 0 : 1;
         syncBenchUI();
-        logInfo(`[INS_PWR] АЗС / ВГ-3Б живлення ІНС -> ${D.power === 1 ? "УВІМК (27В/115В)" : "ВИМК"}`);
+        logSASL(`[INS_PWR] АЗС / ВГ-3Б живлення ІНС -> ${D.power === 1 ? "ВКЛ (27В/115В)" : "ВИМК"}`);
       });
 
       document.getElementById("btn-takeoff").addEventListener("click", () => {
-        if (SIM.gs_kmh <= 10) {
-          SIM.gs_kmh = 780;
-          if (S.route.length >= 2) {
-            SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-            SIM.hpath = SIM.psi_true;
-          }
-          logInfo("[FLIGHT] Зліт виконано: W=780 км/год, курс на ППМ " + D.num + ".");
+        if (SIM.tas_kmh < 40) {
+          SIM.tas_kmh = 750;
+          if (S.route.length >= 2) SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
+          logSASL(`[FLIGHT] Зліт: TAS=750 км/год, курс на ППМ ${D.num}.`);
         } else {
-          SIM.gs_kmh = 0; SIM.ap_on = false; SIM.horiz_on = false; SIM.bank_deg = 0;
-          logInfo("[FLIGHT] Літак на стоянці (W=0 км/год).");
+          SIM.tas_kmh = 0; SIM.ap_on = false; SIM.horiz_on = false; SIM.bank_deg = 0; SIM.manual_bank_deg = 0;
+          logSASL("[FLIGHT] Літак на стоянці (TAS=0 км/год).");
         }
         syncBenchUI();
       });
 
-      document.getElementById("btn-pause").addEventListener("click", () => { SIM.paused = !SIM.paused; syncBenchUI(); });
-      document.getElementById("btn-ap").addEventListener("click", () => { SIM.ap_on = !SIM.ap_on; syncBenchUI(); });
-      document.getElementById("btn-343").addEventListener("click", () => { SIM.sw_343 = SIM.sw_343 === 2 ? 1 : 2; syncBenchUI(); });
-      document.getElementById("btn-horiz").addEventListener("click", () => { SIM.horiz_on = !SIM.horiz_on; syncBenchUI(); });
-      document.getElementById("btn-upr-bench").addEventListener("click", () => { D.sw_upr = D.sw_upr === 1 ? 0 : 1; syncBenchUI(); });
-
-      document.getElementById("sl-gs").addEventListener("input", e => {
-        SIM.gs_kmh = Number(e.target.value);
-        syncBenchUI();
-      });
-      document.getElementById("sl-roll").addEventListener("input", e => {
-        SIM.roll_knob_deg = Number(e.target.value);
-        document.getElementById("val-roll").textContent = `${SIM.roll_knob_deg}°`;
-      });
-
-      document.querySelectorAll(".warp-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          SIM.warp = Number(btn.dataset.warp);
-          syncBenchUI();
-        });
-      });
-
-      document.getElementById("btn-cold-dark").addEventListener("click", () => resetColdAndDark(false));
-
-      // Швидкий сценарій «Готовий політ (НАВІГ + АП)»
       document.getElementById("btn-scen-ready").addEventListener("click", () => {
         D.power = 1; D.mode_sw = 3; D.param_sw = 6; D.sw_upr = 1;
         S.temp_int = K.T_OPER; S.started = true; S.ready = true; S.locked_method = 0;
         S.align_t = K.TOTAL_SEC[0]; S.fault = false;
         S.phi0 = SIM.lat; S.lam0 = SIM.lon; S.snap_lat = SIM.lat; S.snap_lon = SIM.lon;
         S.hdg_set = true; S.hdg_bias = 0;
-        SIM.gs_kmh = 780; SIM.ap_on = true; SIM.sw_343 = 2; SIM.horiz_on = true; SIM.warp = 5;
-        if (S.route.length >= 2) {
-          SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
-          SIM.hpath = SIM.psi_true;
-        }
+        SIM.tas_kmh = 750; SIM.ap_on = true; SIM.sw_343 = 2; SIM.horiz_on = true; SIM.warp = 5;
+        SIM.manual_bank_deg = 0;
+        if (S.route.length >= 2) SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, S.route[S.leg_b - 1].lat, S.route[S.leg_b - 1].lon);
         syncBenchUI();
-        logInfo("[SCENARIO] Готовий політ: ІНС у НАВИГ (ПГ=0), УПР:ІНС, АП+343(2)+ГОРИЗОНТ, W=780 км/год.");
+        logSASL("[SCENARIO] Готовий політ: ІНС у НАВИГ (ПГ=0), УПР:ІНС, АП+343(2)+ГОРИЗОНТ, 750 км/год.");
+      });
+
+      document.getElementById("btn-cold-dark").addEventListener("click", resetColdAndDark);
+      document.getElementById("btn-ap").addEventListener("click", () => { SIM.ap_on = !SIM.ap_on; syncBenchUI(); });
+      document.getElementById("btn-343").addEventListener("click", () => { SIM.sw_343 = SIM.sw_343 === 2 ? 1 : 2; syncBenchUI(); });
+      document.getElementById("btn-horiz").addEventListener("click", () => { SIM.horiz_on = !SIM.horiz_on; syncBenchUI(); });
+      document.getElementById("btn-upr-bench").addEventListener("click", () => { D.sw_upr = D.sw_upr === 1 ? 0 : 1; syncBenchUI(); });
+
+      document.getElementById("btn-hdg-left").addEventListener("click", () => {
+        SIM.psi_true = (SIM.psi_true - 15 + 360) % 360;
+        logSASL(`[HDG] Ручний доворот -15° -> Ψ=${Math.round(SIM.psi_true)}°`);
+      });
+      document.getElementById("btn-hdg-right").addEventListener("click", () => {
+        SIM.psi_true = (SIM.psi_true + 15) % 360;
+        logSASL(`[HDG] Ручний доворот +15° -> Ψ=${Math.round(SIM.psi_true)}°`);
+      });
+
+      document.getElementById("sl-tas").addEventListener("input", e => { SIM.tas_kmh = Number(e.target.value); syncBenchUI(); });
+      document.getElementById("sl-manual-bank").addEventListener("input", e => { SIM.manual_bank_deg = Number(e.target.value); syncBenchUI(); });
+      document.getElementById("btn-bank-zero").addEventListener("click", () => { SIM.manual_bank_deg = 0; syncBenchUI(); });
+      document.getElementById("sl-wind-spd").addEventListener("input", e => { SIM.wind_display_kmh = Number(e.target.value); syncBenchUI(); });
+      document.getElementById("btn-wind-calm").addEventListener("click", () => { SIM.wind_display_kmh = 0; syncBenchUI(); });
+      document.getElementById("sl-wind-dir").addEventListener("input", e => { SIM.wind_display_dir = Number(e.target.value); syncBenchUI(); });
+
+      document.querySelectorAll(".warp-btn").forEach(btn => {
+        btn.addEventListener("click", () => { SIM.warp = Number(btn.dataset.warp); syncBenchUI(); });
       });
 
       document.getElementById("btn-scen-near").addEventListener("click", () => {
         const a = S.dir.from || S.route[S.leg_a - 1], b = S.route[S.leg_b - 1];
         if (!a || !b) return;
-        SIM.gs_kmh = 780;
+        if (SIM.tas_kmh < 400) SIM.tas_kmh = 750;
         const brgBack = (calc_bearing(b.lat, b.lon, a.lat, a.lon) + 360.0) % 360.0;
-        const distKm = (780.0 / 60.0) * 2.1;
+        const distKm = (SIM.tas_kmh / 60.0) * 2.1;
         SIM.lat = b.lat + (distKm * Math.cos(rad(brgBack))) / 111.132;
         SIM.lon = b.lon + (distKm * Math.sin(rad(brgBack))) / (111.132 * Math.cos(rad(b.lat)));
         SIM.psi_true = calc_bearing(SIM.lat, SIM.lon, b.lat, b.lon);
-        SIM.hpath = SIM.psi_true;
         if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
         syncBenchUI();
-        logInfo(`[SCENARIO] Стрибок за 2.1 хв (~${distKm.toFixed(1)} км) до ППМ ${D.num} (${b.id}).`);
+        logSASL(`[SCENARIO] Стрибок за 2.1 хв (~${distKm.toFixed(1)} км) до ППМ ${D.num} (${b.id}).`);
       });
 
       document.getElementById("btn-scen-offset").addEventListener("click", () => {
         const b = S.route[S.leg_b - 1];
         if (!b) return;
         SIM.lat = b.lat + 0.22; SIM.lon = b.lon + 0.16;
-        if (SIM.gs_kmh < 400) SIM.gs_kmh = 780;
+        if (SIM.tas_kmh < 400) SIM.tas_kmh = 750;
         if (SIM.track.length < 10000) SIM.track.push({ lat: SIM.lat, lon: SIM.lon });
         syncBenchUI();
-        logInfo(`[SCENARIO] Зсув +25 км збоку від ППМ ${D.num} (${b.id}).`);
+        logSASL(`[SCENARIO] Зсув +25 км убік від ППМ ${D.num} (${b.id}).`);
       });
 
       document.getElementById("btn-load-disk").addEventListener("click", () => document.getElementById("fms-file-input").click());
@@ -1892,9 +1932,9 @@
           if (pts.length >= 2) {
             BUILTIN_FMS.push({ name: file.name, pts });
             fmsIndex = BUILTIN_FMS.length - 1;
-            load_fms_points(pts, file.name, SIM.gs_kmh < 10);
+            load_fms_points(pts, file.name, !SIM.airborne);
           } else {
-            logInfo(`[INS_FMS] Не вдалося розпізнати точки у ${file.name}.`, "ERR");
+            logSASL(`[INS_FMS] Не вдалося розпізнати точки у ${file.name}.`, "ERR");
           }
         };
         reader.readAsText(file);
@@ -1903,17 +1943,16 @@
       document.getElementById("btn-clear-log").addEventListener("click", () => { document.getElementById("sasl-log").innerHTML = ""; });
 
       // =========================================================================
-      // 11. СТАРТ У COLD & DARK (60 FPS ІЗ TRY/CATCH ЗАХИСТОМ)
+      // 11. СТАРТ У COLD & DARK (60 FPS ІЗ TRY/CATCH)
       // =========================================================================
-      window.addEventListener("resize", resizePanelCanvas);
-      resizePanelCanvas();
-      resetColdAndDark(false);
+      applyCanvasScale();
+      resetColdAndDark();
 
       let lastTs = performance.now();
       let errShown = false;
       function loop(ts) {
         try {
-          const dt = Math.min(0.1, Math.max(0.0, (ts - lastTs) / 1000.0));
+          const dt = clamp((ts - lastTs) / 1000.0, 0.0, 0.1);
           lastTs = ts;
           stepSimulation(dt);
           renderPanel();
@@ -1923,7 +1962,7 @@
         } catch (err) {
           if (!errShown) {
             errShown = true;
-            logInfo("[FATAL] " + (err && err.message ? err.message : String(err)), "ERR");
+            logSASL("ERROR: " + (err && err.message ? err.message : String(err)), "ERR");
           }
         }
         requestAnimationFrame(loop);
